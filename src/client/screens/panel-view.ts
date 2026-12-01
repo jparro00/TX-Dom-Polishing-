@@ -7,7 +7,7 @@ import type { Action } from "../../engine/games.ts";
 import type { Contract } from "../../engine/core/contract.ts";
 import type { RoomInfo } from "../../protocol/messages.ts";
 import type { Pip, Tile } from "../../engine/tiles.ts";
-import { pipSquare } from "../ui/domino.ts";
+import { suitSquare } from "../ui/domino.ts";
 import { HINT_MS, moveKey } from "../ui/hint.ts";
 import type { Geometry } from "../ui/layout/frame.ts";
 import type { BidMenu, ContractMenu, HandEnd, Marks, Panel, SideLine, SitOutChoice } from "../ui/panels.ts";
@@ -44,7 +44,7 @@ export interface PanelActions {
 type Content = Panel | { readonly kind: "layDown" };
 
 function pipButtonMarkup(pip: Pip): string {
-  return `${pipSquare(pip)}<span class="sr">${pip}</span>`;
+  return `${suitSquare(pip)}<span class="sr">${pip}</span>`;
 }
 
 export class PanelView {
