@@ -10,8 +10,11 @@ import { el, reducedMotion } from "./dom.ts";
 const SEED = 7;
 /** At most this often, in milliseconds: about 30 frames a second is plenty for a slow burst. */
 const FRAME_MS = 33;
-/** Sharper than this on a dense screen costs more than it shows. */
-const MAX_DPR = 2;
+/**
+ * Painted at one canvas pixel per CSS pixel and scaled up: the glow is soft, so a denser canvas shows nothing more, and
+ * at a phone's 2-3x it kept the main thread busy painting, so the burst stuttered and taps waited (R-044).
+ */
+const MAX_DPR = 1;
 
 export class BurstView {
   readonly canvas = el("canvas", "burst");
