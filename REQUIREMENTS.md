@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (38)
+## Active (39)
 
 ### Architecture
 
@@ -16,6 +16,11 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-018** TN51 and Moon rules decisions are the agent's call (Josh doesn't know these games); use the recommended answers in docs/PLAN-TN51-MOON.md and build them, TN51 first _(clarified 2026-11-29)_
   > "I don't know anything about Texas Moon or Tennessee 51 so you just handle it"
+
+### Handoff
+
+- **R-039** The handoff docs tell John's agent how the app is hosted and what his hosting options are, including the relay he already has
+  > "Claude code only is fine. Close the other gaps. His agent doesn't know anything about the hosting, so make sure that's included. He already has some render relay or something, so it should know what h..."
 
 ### Hosting
 

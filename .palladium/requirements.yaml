@@ -175,6 +175,11 @@ feedback:
   date: 2026-11-30 21:57
   said: Yes coordinate with Pallas. I want you to make a fork of the current repo for these changes (unsubscribing
     etc.
+- id: F-048
+  date: 2026-12-01 02:30
+  said: Claude code only is fine. Close the other gaps. His agent doesn't know anything about the hosting,
+    so make sure that's included. He already has some render relay or something, so it should know what
+    his options are for hosting.
 requirements:
 - id: R-001
   status: active
@@ -644,3 +649,14 @@ requirements:
     change: added
     feedback: F-046
     text: 'Retire the old app now: Josh has played the new Tennessee 51 and Texas Moon'
+- id: R-039
+  status: active
+  area: handoff
+  text: The handoff docs tell John's agent how the app is hosted and what his hosting options are, including
+    the relay he already has
+  history:
+  - date: 2026-12-01 02:30
+    change: added
+    feedback: F-048
+    text: The handoff docs tell John's agent how the app is hosted and what his hosting options are, including
+      the relay he already has
