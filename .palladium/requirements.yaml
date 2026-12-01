@@ -242,6 +242,14 @@ feedback:
 - id: F-060
   date: 2026-12-01 14:52
   said: the lead and the trump should match the domino style I have selected
+- id: F-061
+  date: 2026-12-01 14:58
+  said: I assume the R-048 will also apply to trump selection.  just make sure it does
+- id: F-062
+  date: 2026-12-01 15:10
+  said: hmm... I am realizing when I bid nello it says "30 nello" or "42 nello".  that is not a real thing.  there
+    is nello which starts at 1 mark and can increase from there only based on previous bids.  is that
+    your understanding?
 requirements:
 - id: R-001
   status: active
@@ -828,9 +836,11 @@ requirements:
 - id: R-046
   status: active
   area: texas42
-  text: 'Texas 42 Nello ranking: a Nello bid beats every points bid, 42 included, and no points bid beats
-    a Nello. The first Nello is always 1 mark. Over a Nello, only 2 marks: 84 or a 2-mark Nello. From
-    there bids always go up one mark, Nello or not (a 3-mark Nello beats 84).'
+  text: 'Texas 42 Nello ranking: a Nello bid has no point number (never ''30 Nello'' or ''42 Nello'');
+    it is just Nello. It beats every points bid, 42 included, and no points bid beats it. The first Nello
+    is always 1 mark; its marks rise only from the bids before it, never by the bidder''s choice: over
+    a Nello only 2 marks (84 or a 2-mark Nello), and from any mark bid the next bid is exactly one mark
+    more, Nello or not (a 3-mark Nello beats 84).'
   history:
   - date: 2026-12-01 14:26
     change: added
@@ -843,6 +853,14 @@ requirements:
     text: 'Texas 42 Nello ranking: a Nello bid beats every points bid, 42 included, and no points bid
       beats a Nello. The first Nello is always 1 mark. Over a Nello, only 2 marks: 84 or a 2-mark Nello.
       From there bids always go up one mark, Nello or not (a 3-mark Nello beats 84).'
+  - date: 2026-12-01 15:10
+    change: clarified
+    feedback: F-062
+    text: 'Texas 42 Nello ranking: a Nello bid has no point number (never ''30 Nello'' or ''42 Nello'');
+      it is just Nello. It beats every points bid, 42 included, and no points bid beats it. The first
+      Nello is always 1 mark; its marks rise only from the bids before it, never by the bidder''s choice:
+      over a Nello only 2 marks (84 or a 2-mark Nello), and from any mark bid the next bid is exactly
+      one mark more, Nello or not (a 3-mark Nello beats 84).'
 - id: R-047
   status: active
   area: ui
@@ -857,9 +875,15 @@ requirements:
 - id: R-048
   status: active
   area: ui
-  text: The lead and trump shown during play are drawn in the domino style the player has selected.
+  text: The lead and trump shown during play, and the trump choices on the trump selection screen, are
+    drawn in the domino style the player has selected.
   history:
   - date: 2026-12-01 14:52
     change: added
     feedback: F-060
     text: The lead and trump shown during play are drawn in the domino style the player has selected.
+  - date: 2026-12-01 14:58
+    change: clarified
+    feedback: F-061
+    text: The lead and trump shown during play, and the trump choices on the trump selection screen, are
+      drawn in the domino style the player has selected.

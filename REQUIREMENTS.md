@@ -84,8 +84,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 ### Texas42
 
-- **R-046** Texas 42 Nello ranking: a Nello bid beats every points bid, 42 included, and no points bid beats a Nello. The first Nello is always 1 mark. Over a Nello, only 2 marks: 84 or a 2-mark Nello. From there bids always go up one mark, Nello or not (a 3-mark Nello beats 84). _(clarified 2026-12-01)_
-  > "nello beats 42, 42 does not beat nello. first nelo is always 1 point. to over bid nelo with nelo, the second one has to be 2 marks. 84 beats nelo. nelo 3 marks beats 84 (they always go up a mark)"
+- **R-046** Texas 42 Nello ranking: a Nello bid has no point number (never '30 Nello' or '42 Nello'); it is just Nello. It beats every points bid, 42 included, and no points bid beats it. The first Nello is always 1 mark; its marks rise only from the bids before it, never by the bidder's choice: over a Nello only 2 marks (84 or a 2-mark Nello), and from any mark bid the next bid is exactly one mark more, Nello or not (a 3-mark Nello beats 84). _(clarified 2026-12-01)_
+  > "hmm... I am realizing when I bid nello it says "30 nello" or "42 nello". that is not a real thing. there is nello which starts at 1 mark and can increase from there only based on previous bids. is tha..."
 
 ### Ui
 
@@ -143,5 +143,5 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "also nelo is blocked when the bid is below the high bid. nelo shouldn't ever be blocked"
 - **R-047** The bid card never shows a scroll bar when its content fits (on desktop it showed one that scrolled only a few pixels).
   > "see screenshot from desktop where this scroll bar does nothing (scrolls a few pixels)"
-- **R-048** The lead and trump shown during play are drawn in the domino style the player has selected.
-  > "the lead and the trump should match the domino style I have selected"
+- **R-048** The lead and trump shown during play, and the trump choices on the trump selection screen, are drawn in the domino style the player has selected. _(clarified 2026-12-01)_
+  > "I assume the R-048 will also apply to trump selection. just make sure it does"
