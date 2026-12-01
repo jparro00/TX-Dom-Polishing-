@@ -274,8 +274,8 @@
   border-width: var(--edge, 3px);
   border-radius: var(--r);
 }
-/* The trump marker, modelled on John's (R-009): a white square as wide as the marker, shadowed, its TRUMP caption
-   under it. Its writing grows with it: --k is its size against a phone's (hud-view.ts). */
+/* The trump marker, modelled on John's (R-009): a square as wide as the marker, shadowed, its TRUMP caption under it,
+   in the face of the dominoes' look (R-048; prefs.ts sets the look's properties on the page). Its writing grows with it: --k is its size against a phone's (hud-view.ts). */
 .trump {
   justify-content: flex-start;
   gap: calc(2px * var(--k, 1));
@@ -285,7 +285,7 @@
   box-sizing: border-box;
   padding: calc(1px * var(--k, 1));
   border-radius: calc(8px * var(--k, 1));
-  background: #fff;
+  background: var(--dm-face);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 .trump .caption {
