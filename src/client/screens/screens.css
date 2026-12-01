@@ -642,8 +642,11 @@
      shadow, so the scrolling body never clips it (R-026). */
   margin: calc(18px - 7px * var(--k, 1)) 0;
 }
+/* 30px across, border included, in every browser: Firefox sizes the thumb content-box, which made it 38px, so it
+   stuck out under the slider's 36px and the card's body scrolled by a pixel (R-047). */
 .slider::-webkit-slider-thumb {
   -webkit-appearance: none;
+  box-sizing: border-box;
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -652,6 +655,7 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 .slider::-moz-range-thumb {
+  box-sizing: border-box;
   width: 30px;
   height: 30px;
   border-radius: 50%;
