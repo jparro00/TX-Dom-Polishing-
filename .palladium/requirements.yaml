@@ -206,6 +206,14 @@ feedback:
     dominoes to get additional information about what's in their hand.  Knowing what Domino's are left
     in people's hands to make decisions. There's a lot of strategy that goes into this game. I'm not sure
     the best way to get bots to know how to play so I will let you come up with the strategy
+- id: F-052
+  date: 2026-12-01 08:28
+  said: No real partner conventions. It's more about changing the information that can be read about the
+    game. For example, if somebody bids 84 their whole hand is basically set out there's nothing to do
+    but play the dominoes most of the time.  So a partner is just incentivize to keep information hidden
+    from the opposing team for as long as possible.  Holding a blank one for instance keeps open the need
+    for other players holding ones and throwing that off early with signal to the other team that they
+    can throw away double one or whatever
 requirements:
 - id: R-001
   status: active
@@ -719,7 +727,9 @@ requirements:
     (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch partner;
     save an off so it looks like partner could hold it); walkers (when a domino becomes a walker, making
     walkers by pulling a suit or waiting); tracking who played what to read hands and decide from what
-    is left. Claude designs the approach. Tuned in tx-dom first, then brought to the fork'
+    is left; no partner conventions: bots keep information hidden from the other team as long as possible
+    (e.g. holding a blank-one keeps the other side guessing about ones instead of letting them throw off
+    the double-one). Claude designs the approach. Tuned in tx-dom first, then brought to the fork'
   history:
   - date: 2026-12-01 07:32
     change: added
@@ -736,3 +746,16 @@ requirements:
       partner; save an off so it looks like partner could hold it); walkers (when a domino becomes a walker,
       making walkers by pulling a suit or waiting); tracking who played what to read hands and decide
       from what is left. Claude designs the approach. Tuned in tx-dom first, then brought to the fork'
+  - date: 2026-12-01 08:28
+    change: clarified
+    feedback: F-052
+    text: 'Competent, efficient, strong bots in every game, not just fixes for the symptoms: bidding that
+      weighs what each bid means (32 can''t lose a ten count; 33 is about as easy as 32), 84 (a straight
+      off versus the double to the off), Nello regular and doubles-catch-doubles; defence against each
+      bid (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch
+      partner; save an off so it looks like partner could hold it); walkers (when a domino becomes a walker,
+      making walkers by pulling a suit or waiting); tracking who played what to read hands and decide
+      from what is left; no partner conventions: bots keep information hidden from the other team as long
+      as possible (e.g. holding a blank-one keeps the other side guessing about ones instead of letting
+      them throw off the double-one). Claude designs the approach. Tuned in tx-dom first, then brought
+      to the fork'
