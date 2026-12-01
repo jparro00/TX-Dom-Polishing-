@@ -217,6 +217,13 @@ feedback:
 - id: F-053
   date: 2026-12-01 11:29
   said: For now we will keep the bots on the same thread
+- id: F-054
+  date: 2026-12-01 13:57
+  said: I am getting very bad performance when I refresh the site.  the starburst stutters and I can't
+    click buttons until it gets through it
+- id: F-055
+  date: 2026-12-01 14:02
+  said: also nelo is blocked when the bid is below the high bid.  nelo shouldn't ever be blocked
 requirements:
 - id: R-001
   status: active
@@ -773,3 +780,25 @@ requirements:
     feedback: F-053
     text: Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions
       stay fast enough for that.
+- id: R-044
+  status: active
+  area: ui
+  text: 'Refreshing the site runs smoothly: the starburst doesn''t stutter and buttons respond right away,
+    whatever the bots are doing.'
+  history:
+  - date: 2026-12-01 13:57
+    change: added
+    feedback: F-054
+    text: 'Refreshing the site runs smoothly: the starburst doesn''t stutter and buttons respond right
+      away, whatever the bots are doing.'
+- id: R-045
+  status: active
+  area: ui
+  text: 'The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider under
+    the high bid it bids Nello at the lowest legal level.'
+  history:
+  - date: 2026-12-01 14:02
+    change: added
+    feedback: F-055
+    text: 'The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider
+      under the high bid it bids Nello at the lowest legal level.'

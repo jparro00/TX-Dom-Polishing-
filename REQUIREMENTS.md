@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (43)
+## Active (45)
 
 ### Ai
 
@@ -132,3 +132,7 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "playing nel-o has an initial screen that says "choose trump" with a button that says Nel-O. clicking that takes me to the doubles question. the choose trump and nelo button make no sense"
 - **R-037** The pour sound plays when the dominoes land in the trick history, not 400-500 ms late
   > "the pour dominoes sound effect that happens when the dominoes go to their log area is way off (like maybe 400-500 ms late)."
+- **R-044** Refreshing the site runs smoothly: the starburst doesn't stutter and buttons respond right away, whatever the bots are doing.
+  > "I am getting very bad performance when I refresh the site. the starburst stutters and I can't click buttons until it gets through it"
+- **R-045** The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider under the high bid it bids Nello at the lowest legal level.
+  > "also nelo is blocked when the bid is below the high bid. nelo shouldn't ever be blocked"

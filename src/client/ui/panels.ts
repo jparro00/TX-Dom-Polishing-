@@ -168,6 +168,17 @@ export function extraAt(menu: BidMenu, index: number): Action | null {
   return menu.extras.get(index) ?? null;
 }
 
+/**
+ * What the Nel-O (or Shoot the Moon) button bids with the slider at `index`. Never blocked while any may be bid
+ * (Josh, R-045): the one at that step, else the nearest legal one above it (a step under the high bid bids the lowest
+ * legal Nello), else the highest below.
+ */
+export function extraFor(menu: BidMenu, index: number): Action | null {
+  const at = [...menu.extras.keys()].sort((a, b) => a - b);
+  const pick = at.find((i) => i >= index) ?? at.at(-1);
+  return pick === undefined ? null : (menu.extras.get(pick) ?? null);
+}
+
 /** The legal step a bid move is made at (its own, or one its extra goes with), or -1 if the card has none for it. */
 export function stepOf(menu: BidMenu, bid: Action): number {
   const key = moveKey(bid);

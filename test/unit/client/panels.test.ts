@@ -27,6 +27,7 @@ import {
   canLayDown,
   currentMarks,
   extraAt,
+  extraFor,
   highLine,
   NO_MARKS,
   panelOf,
@@ -237,6 +238,17 @@ test("Nel-O goes with every step that may be bid, and with 2x once someone has b
   assert.equal(extraAt(over34, 4), null, "no Nel-O under the high bid");
   assert.deepEqual(extraAt(over34, 5), nelloAt(one(35)));
   assert.deepEqual(extraAt(menuOver(one(42)), 13), nelloAt(markBid(2)));
+});
+
+test("the Nel-O button is never blocked: under the high bid it bids the lowest legal Nello (R-045)", () => {
+  const nelloAt = (bid: Bid): Action => ({ type: "bid", bid: { ...bid, nello: true } });
+  const over34 = menuOver(one(34));
+  assert.deepEqual(extraFor(over34, 0), nelloAt(one(35)), "the card opens on 30: Nel-O bids 35 Nello");
+  assert.deepEqual(extraFor(over34, 4), nelloAt(one(35)));
+  assert.deepEqual(extraFor(over34, 7), nelloAt(one(37)), "a legal step bids its own Nello");
+  assert.deepEqual(extraFor(over34, 13), nelloAt(one(42)), "past the last Nello (1 mark until 42): the highest");
+  const over2x = menuOver(markBid(2));
+  assert.deepEqual(extraFor(over2x, 0), nelloAt(markBid(3)));
 });
 
 test("the bid card says who holds the high bid, as the tags name them (D3)", () => {
