@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (45)
+## Active (46)
 
 ### Ai
 
@@ -82,6 +82,11 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 - **R-041** The browser end-to-end tests (online games on two phones, Texas 42 screens at each size) live in the repo under test/e2e and run with npm run e2e
   > "Make the updates so that the app accepts general server architecture and document options in the readme for deploying. He might use a service like render or he might use cloudflare and something like ..."
 
+### Texas42
+
+- **R-046** Texas 42: once Nello is bid, the only bids that can beat it are 84 (2 marks) or another Nello; no point bid (31, 41, 42...) beats Nello.
+  > "also a 31 bid just beat nelo, which is not legal. only 2 marks (84) is allowed over nelo, or another nelo itself"
+
 ### Ui
 
 - **R-008** Keep building on our own screens: fix John's recorded feedback (docs/JOHN-FEEDBACK.md) and Josh's to-dos on top of them; no full redesign to John's look for now _(changed 2026-11-29)_
@@ -132,7 +137,7 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "playing nel-o has an initial screen that says "choose trump" with a button that says Nel-O. clicking that takes me to the doubles question. the choose trump and nelo button make no sense"
 - **R-037** The pour sound plays when the dominoes land in the trick history, not 400-500 ms late
   > "the pour dominoes sound effect that happens when the dominoes go to their log area is way off (like maybe 400-500 ms late)."
-- **R-044** Refreshing the site runs smoothly: the starburst doesn't stutter and buttons respond right away, whatever the bots are doing.
-  > "I am getting very bad performance when I refresh the site. the starburst stutters and I can't click buttons until it gets through it"
+- **R-044** Refreshing the site must not stutter or block buttons while the home starburst plays, on desktop as well as phone; Josh sees the stutter on desktop, phone seems fine. _(clarified 2026-12-01)_
+  > "it actually seems fine on phone, it's desktop that is stuttering"
 - **R-045** The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider under the high bid it bids Nello at the lowest legal level.
   > "also nelo is blocked when the bid is below the high bid. nelo shouldn't ever be blocked"

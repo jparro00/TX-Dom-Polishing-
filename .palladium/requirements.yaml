@@ -224,6 +224,13 @@ feedback:
 - id: F-055
   date: 2026-12-01 14:02
   said: also nelo is blocked when the bid is below the high bid.  nelo shouldn't ever be blocked
+- id: F-056
+  date: 2026-12-01 14:22
+  said: it actually seems fine on phone, it's desktop that is stuttering
+- id: F-057
+  date: 2026-12-01 14:26
+  said: also a 31 bid just beat nelo, which is not legal.  only 2 marks (84) is allowed over nelo, or
+    another nelo itself
 requirements:
 - id: R-001
   status: active
@@ -783,14 +790,19 @@ requirements:
 - id: R-044
   status: active
   area: ui
-  text: 'Refreshing the site runs smoothly: the starburst doesn''t stutter and buttons respond right away,
-    whatever the bots are doing.'
+  text: Refreshing the site must not stutter or block buttons while the home starburst plays, on desktop
+    as well as phone; Josh sees the stutter on desktop, phone seems fine.
   history:
   - date: 2026-12-01 13:57
     change: added
     feedback: F-054
     text: 'Refreshing the site runs smoothly: the starburst doesn''t stutter and buttons respond right
       away, whatever the bots are doing.'
+  - date: 2026-12-01 14:22
+    change: clarified
+    feedback: F-056
+    text: Refreshing the site must not stutter or block buttons while the home starburst plays, on desktop
+      as well as phone; Josh sees the stutter on desktop, phone seems fine.
 - id: R-045
   status: active
   area: ui
@@ -802,3 +814,14 @@ requirements:
     feedback: F-055
     text: 'The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider
       under the high bid it bids Nello at the lowest legal level.'
+- id: R-046
+  status: active
+  area: texas42
+  text: 'Texas 42: once Nello is bid, the only bids that can beat it are 84 (2 marks) or another Nello;
+    no point bid (31, 41, 42...) beats Nello.'
+  history:
+  - date: 2026-12-01 14:26
+    change: added
+    feedback: F-057
+    text: 'Texas 42: once Nello is bid, the only bids that can beat it are 84 (2 marks) or another Nello;
+      no point bid (31, 41, 42...) beats Nello.'
