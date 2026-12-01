@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chooseAction } from "../../../../src/engine/ai/bot.ts";
+
 import type { GameId } from "../../../../src/engine/games.ts";
 import { loadBaseline } from "../../../../tools/baseline.ts";
 import type { Bot, MatchResult } from "../../../../tools/match.ts";
@@ -13,14 +14,11 @@ import { playMatch } from "../../../../tools/match.ts";
 import { games } from "../../scale.ts";
 
 /**
- * Games a baseline match plays: 4 (Texas Moon 6) in `npm test`; 200, 200 and 60 in `npm run test:stress`, about five
- * minutes. The full counts R-042 measures by (1000, 1000, 300) come from `node tools/bot-match.ts`.
+ * Games a baseline match plays where today's bots should come out even with it: 4 (Texas Moon 6) in `npm test`; 200
+ * and 60 in `npm run test:stress`. Texas 42's bots play by search since R-042 stage 2 and beat it (below). The full
+ * counts R-042 measures by (1000, 1000, 300) come from `node tools/bot-match.ts`.
  */
-const MATCH_GAMES: { readonly [Game in GameId]: number } = {
-  t42: games(4, 200),
-  tn51: games(4, 200),
-  moon: games(6, 60),
-};
+const EVEN_GAMES: { readonly [Game in Exclude<GameId, "t42">]: number } = { tn51: games(4, 200), moon: games(6, 60) };
 
 const baseline = await loadBaseline();
 /** Skips the baseline matches, saying why, where git or the baseline commit is missing (a shallow clone). */
@@ -49,14 +47,41 @@ for (const game of GAME_IDS) {
     assert.deepEqual(untimed(playMatch(spec)), untimed(result));
   });
 
-  test(`${game}: today's bots against the baseline come out even`, { skip: skipBaseline }, () => {
-    if (!("bot" in baseline)) return;
-    const result = playMatch({ game, games: MATCH_GAMES[game], a: chooseAction, b: baseline.bot });
-    assert.ok(result.share.low <= 0.5 && result.share.high >= 0.5, JSON.stringify(result.share));
-  });
-
   test(`${game}: today's bots beat a bot that plays the first move offered`, () => {
     const result = playMatch({ game, games: game === "moon" ? 12 : 8, a: chooseAction, b: firstMove });
     assert.ok(result.share.low > 0.5, JSON.stringify(result.share));
   });
 }
+
+for (const game of ["tn51", "moon"] as const) {
+  test(`${game}: today's bots against the baseline come out even`, { skip: skipBaseline }, () => {
+    if (!("bot" in baseline)) return;
+    const result = playMatch({ game, games: EVEN_GAMES[game], a: chooseAction, b: baseline.bot });
+    assert.ok(result.share.low <= 0.5 && result.share.high >= 0.5, JSON.stringify(result.share));
+  });
+}
+
+/** Games Texas 42's bots, playing trump hands by search (ai/search-play.ts), play against the baseline: 2 in `npm test`, 400 in `npm run test:stress`. */
+const SEARCH_GAMES = games(2, 400);
+
+test(
+  "t42: today's bots, playing by search, play whole games against the baseline, the same way every time",
+  { skip: skipBaseline },
+  () => {
+    if (!("bot" in baseline)) return;
+    const spec = { game: "t42" as const, games: 2, a: chooseAction, b: baseline.bot, firstDeal: 3 };
+    const result = playMatch(spec);
+    assert.ok(result.a.contracts + result.b.contracts > 0 && result.time[0].playMs.length > 0);
+    assert.deepEqual(untimed(playMatch(spec)), untimed(result));
+  },
+);
+
+test(
+  "t42: today's bots, playing by search, beat the baseline",
+  { skip: skipBaseline || (SEARCH_GAMES < 100 && "its full count runs in npm run test:stress") },
+  () => {
+    if (!("bot" in baseline)) return;
+    const result = playMatch({ game: "t42", games: SEARCH_GAMES, a: chooseAction, b: baseline.bot });
+    assert.ok(result.share.low > 0.5, JSON.stringify(result.share));
+  },
+);

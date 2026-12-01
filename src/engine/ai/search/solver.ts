@@ -34,9 +34,8 @@ export interface Solved<Answer> {
   readonly nodes: number;
 }
 
-function startSearch(position: Position, objective: Objective, budget: number): Search {
+function startSearch(position: Position, objective: Objective, budget: number, rules: CompiledRules): Search {
   const { seatRing, sittingOut } = position;
-  const rules = new CompiledRules(position.tiles, position.contract);
   const seats = Array.from({ length: seatRing.seats }, (_, s) => s as Seat);
   const playing = seats.filter((s) => !sittingOut.includes(s));
   return new Search({
@@ -60,12 +59,13 @@ function perMove<Value>(
   objective: Objective,
   budget: number,
   ask: (search: Search, t: number, call: boolean) => Value,
+  rules: CompiledRules = new CompiledRules(position.tiles, position.contract),
 ): Solved<{
   readonly tile: Tile;
   readonly value: Value | null;
   readonly call: boolean;
 }> {
-  const search = startSearch(position, objective, budget);
+  const search = startSearch(position, objective, budget, rules);
   const favoured = measureOf(objective, position).favoured[search.toPlay] === 1;
   const legal = search.legalMoves();
   const live = search.live();
@@ -83,7 +83,7 @@ function perMove<Value>(
     }
   };
   const moves = tilesIn(legal).map((t) => {
-    const top = representative(search.rules, t, legal, live);
+    const top = representative(search.rules, t, legal, live, search.outside());
     const answer = found.get(top) ?? answerFor(top);
     found.set(top, answer);
     return { tile: position.tiles[t] ?? "00", ...answer };
@@ -91,11 +91,19 @@ function perMove<Value>(
   return { moves, nodes: search.nodes };
 }
 
-/** Whether the bidding side can still meet `objective` after each legal move of the seat to play. */
-export function solveMoves(position: Position, objective: Objective, budget: number): Solved<MoveAnswer> {
+/**
+ * Whether the bidding side can still meet `objective` after each legal move of the seat to play. `rules`: the
+ * position's contract compiled, which a caller solving many positions of one contract compiles once.
+ */
+export function solveMoves(
+  position: Position,
+  objective: Objective,
+  budget: number,
+  rules: CompiledRules = new CompiledRules(position.tiles, position.contract),
+): Solved<MoveAnswer> {
   const ask = (search: Search, t: number, call: boolean): boolean =>
     search.reachesAfter(t, call, stillNeeded(objective, position, search.tricksToPlay));
-  const solved = perMove(position, objective, budget, ask);
+  const solved = perMove(position, objective, budget, ask, rules);
   return {
     moves: solved.moves.map((m) => ({
       tile: m.tile,

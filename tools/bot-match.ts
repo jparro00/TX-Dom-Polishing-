@@ -1,6 +1,7 @@
 // Prints a match between two bots (match.ts): games won by each with a 95% interval, how each bids and how its
 // contracts fare, and how long each takes to decide a move.
-// Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B]   (bots: today, baseline; `today` by default)
+// Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B]   (bots: today, search, baseline; `today` by
+// default)
 
 import { chooseAction } from "../src/engine/ai/bot.ts";
 import { isGameId } from "../src/engine/games.ts";
@@ -8,12 +9,16 @@ import { loadBaseline } from "./baseline.ts";
 import type { Bot, BotTally, MatchResult, Timing } from "./match.ts";
 import { playMatch } from "./match.ts";
 
-/** The bots a match can name: today's, and the baseline (today's as of 2026-12-01) where git has it. */
+/**
+ * The bots a match can name: today's, the baseline (today's as of 2026-12-01) where git has it, and `search`, kept as
+ * a name for today's since R-042 wired its search play (search-play.ts) into Texas 42's trump hands.
+ */
 async function namedBots(): Promise<{ readonly [name: string]: Bot }> {
   const baseline = await loadBaseline();
-  if ("bot" in baseline) return { today: chooseAction, baseline: baseline.bot };
+  const today = { today: chooseAction, search: chooseAction };
+  if ("bot" in baseline) return { ...today, baseline: baseline.bot };
   console.error(baseline.missing);
-  return { today: chooseAction };
+  return today;
 }
 
 const BIG_NAME = { t42: "84", tn51: "102", moon: "shoot" } as const;
@@ -26,6 +31,14 @@ function madeOf(made: number, of: number): string {
   return `${of} (${percent(made, of)} made)`;
 }
 
+/** Decision times in the play of a hand: median, 95th percentile and the longest. */
+function playTimes(ms: readonly number[]): string {
+  const sorted = [...ms].sort((x, y) => x - y);
+  const at = (p: number): string =>
+    (sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] ?? 0).toFixed(2);
+  return `p50 ${at(0.5)} p95 ${at(0.95)} max ${at(1)}`;
+}
+
 function rows(result: MatchResult): [string, (tally: BotTally, time: Timing) => string][] {
   return [
     ["games won", (t) => `${t.wins} (${percent(t.wins, result.games)})`],
@@ -35,11 +48,12 @@ function rows(result: MatchResult): [string, (tally: BotTally, time: Timing) => 
     [BIG_NAME[result.game], (t) => madeOf(t.bigMade, t.big)],
     ["Nello", (t) => madeOf(t.nelloMade, t.nello)],
     ["ms a move", (_, time) => `${(time.totalMs / time.decisions).toFixed(3)} (max ${time.maxMs.toFixed(1)})`],
+    ["ms a play", (_, time) => playTimes(time.playMs)],
   ];
 }
 
 function table(result: MatchResult, names: readonly [string, string]): string {
-  const width = 26;
+  const width = 36;
   const lines = [`${"".padEnd(14)}${`A: ${names[0]}`.padEnd(width)}B: ${names[1]}`];
   for (const [label, cell] of rows(result)) {
     lines.push(`${label.padEnd(14)}${cell(result.a, result.time[0]).padEnd(width)}${cell(result.b, result.time[1])}`);
