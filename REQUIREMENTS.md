@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (41)
+## Active (42)
 
 ### Architecture
 
@@ -11,6 +11,11 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "My main priority is Texas 42 being setup with a proper server/client architecture, proper code model done correctly, and working without bugs."
 - **R-007** Rebuild properly instead of patching bugs one at a time; rewriting from scratch is allowed
   > "I don't want wackamole on the bugs, the original codebase may be badly done and rebuilding from scratch will be trivial. Don't be afraid to redo it properly"
+
+### Bots
+
+- **R-042** Competent, efficient, strong bots in every game, not just fixes for the symptoms: bidding that weighs what each bid means (32 can't lose a ten count; 33 is about as easy as 32), 84 (a straight off versus the double to the off), Nello regular and doubles-catch-doubles; defence against each bid (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch partner; save an off so it looks like partner could hold it); walkers (when a domino becomes a walker, making walkers by pulling a suit or waiting); tracking who played what to read hands and decide from what is left. Claude designs the approach. Tuned in tx-dom first, then brought to the fork _(changed 2026-12-01)_
+  > "I want you instead to create competent bots. Not just fix the problems we see here. Create an ai system that is efficient and strong at the game. Knowing how to bid, implications of different bids (fo..."
 
 ### Engine
 

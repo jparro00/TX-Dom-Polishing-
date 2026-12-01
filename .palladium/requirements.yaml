@@ -185,6 +185,27 @@ feedback:
   said: Make the updates so that the app accepts general server architecture and document options in the
     readme for deploying. He might use a service like render or he might use cloudflare and something
     like a raspberry pi or one of his own machines. Also move the tests into the repo as you have suggested
+- id: F-050
+  date: 2026-12-01 07:32
+  said: Now another issue for tx dom then pull to fork. The bots are really bad at the game. They almost
+    always pass and many times they lead with what seems like random dominoes. I want to start by working
+    on this on our repo, and after it is tuned get it into the fork
+- id: F-051
+  date: 2026-12-01 08:13
+  said: I want you instead to create competent bots. Not just fix the problems we see here. Create an
+    ai system that is efficient and strong at the game. Knowing how to bid, implications of different
+    bids (for example 32 cannot lose a ten count, bidding 33 is basically as easy as bidding 32), understanding
+    how to bid 84, understanding the implications of having a straight off with 84 versus having the double
+    to your off, understanding how to did Nello with regular and double catch doubles. Knowing how to
+    play against certain bids, how to play against 84 and save a double and even save an off to the double,
+    as a partner in 84 knowing how to save a a domino to catch your partner and also how to save off that
+    make it look like your partner could have that off. How to calculate what dominoes are walkers and
+    when (like if the only sixes left are less than 6/4 than 6/4 is a walker unless there's a Trump still
+    out, and I can also make certain dominoes walkers by pulling out other dominoes of that suit, or just
+    saving it until the higher dominoes have that suit have been played). Tracking who has played what
+    dominoes to get additional information about what's in their hand.  Knowing what Domino's are left
+    in people's hands to make decisions. There's a lot of strategy that goes into this game. I'm not sure
+    the best way to get bots to know how to play so I will let you come up with the strategy
 requirements:
 - id: R-001
   status: active
@@ -689,3 +710,29 @@ requirements:
     feedback: F-049
     text: The browser end-to-end tests (online games on two phones, Texas 42 screens at each size) live
       in the repo under test/e2e and run with npm run e2e
+- id: R-042
+  status: active
+  area: bots
+  text: 'Competent, efficient, strong bots in every game, not just fixes for the symptoms: bidding that
+    weighs what each bid means (32 can''t lose a ten count; 33 is about as easy as 32), 84 (a straight
+    off versus the double to the off), Nello regular and doubles-catch-doubles; defence against each bid
+    (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch partner;
+    save an off so it looks like partner could hold it); walkers (when a domino becomes a walker, making
+    walkers by pulling a suit or waiting); tracking who played what to read hands and decide from what
+    is left. Claude designs the approach. Tuned in tx-dom first, then brought to the fork'
+  history:
+  - date: 2026-12-01 07:32
+    change: added
+    feedback: F-050
+    text: 'Bots play well: they bid when their hand is worth it instead of almost always passing, and
+      lead with purpose (no random-seeming leads); tuned in tx-dom first, then brought to the fork'
+  - date: 2026-12-01 08:13
+    change: changed
+    feedback: F-051
+    text: 'Competent, efficient, strong bots in every game, not just fixes for the symptoms: bidding that
+      weighs what each bid means (32 can''t lose a ten count; 33 is about as easy as 32), 84 (a straight
+      off versus the double to the off), Nello regular and doubles-catch-doubles; defence against each
+      bid (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch
+      partner; save an off so it looks like partner could hold it); walkers (when a domino becomes a walker,
+      making walkers by pulling a suit or waiting); tracking who played what to read hands and decide
+      from what is left. Claude designs the approach. Tuned in tx-dom first, then brought to the fork'
