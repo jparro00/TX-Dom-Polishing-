@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chooseAction } from "../../../../src/engine/ai/bot.ts";
+import { searchPlay } from "../../../../src/engine/ai/search-play.ts";
 import type { GameId } from "../../../../src/engine/games.ts";
 import { loadBaseline } from "../../../../tools/baseline.ts";
 import type { Bot, MatchResult } from "../../../../tools/match.ts";
@@ -60,3 +61,33 @@ for (const game of GAME_IDS) {
     assert.ok(result.share.low > 0.5, JSON.stringify(result.share));
   });
 }
+
+/** Today's bots with Texas 42's trump hands played by sampling and solving (ai/search-play.ts). */
+const search: Bot = (view) => (view.game === "moon" ? null : searchPlay(view)) ?? chooseAction(view);
+
+/** Games the searching bot plays against the baseline: 2 in `npm test`, 400 in `npm run test:stress`. */
+const SEARCH_GAMES = games(2, 400);
+
+test(
+  "t42: the searching bot plays whole games against the baseline, the same way every time",
+  {
+    skip: skipBaseline,
+  },
+  () => {
+    if (!("bot" in baseline)) return;
+    const spec = { game: "t42" as const, games: 2, a: search, b: baseline.bot, firstDeal: 3 };
+    const result = playMatch(spec);
+    assert.ok(result.a.contracts + result.b.contracts > 0 && result.time[0].playMs.length > 0);
+    assert.deepEqual(untimed(playMatch(spec)), untimed(result));
+  },
+);
+
+test(
+  "t42: the searching bot beats the baseline",
+  { skip: skipBaseline || (SEARCH_GAMES < 100 && "its full count runs in npm run test:stress") },
+  () => {
+    if (!("bot" in baseline)) return;
+    const result = playMatch({ game: "t42", games: SEARCH_GAMES, a: search, b: baseline.bot });
+    assert.ok(result.share.low > 0.5, JSON.stringify(result.share));
+  },
+);

@@ -15,9 +15,9 @@ import { countPoints, hasPip, high, isDouble } from "../../tiles.ts";
 export const MAX_TILES = 32;
 
 /** Suit numbers: the pips 0 to 7 as themselves, then trump, then the doubles as a suit of their own (Nello). */
-const TRUMP = 8;
+export const TRUMP = 8;
 const DOUBLES = 9;
-const SUITS = 10;
+export const SUITS = 10;
 
 function suitNumber(suit: Suit): number {
   if (suit === "trump") return TRUMP;
@@ -76,11 +76,14 @@ export class CompiledRules {
   readonly outranks: Int32Array;
   /** For a tile with one suit, the tiles ranked above it in that suit; else empty. */
   readonly aboveInSuit: Int32Array;
+  /** Per suit and tile, at `suit * tiles + tile`: the tiles that follow the suit and rank above the tile there. */
+  readonly above: Int32Array;
+  /** Doubles Follow Me: which double is led decides what the others must play. */
+  readonly followMe: boolean;
   /** Rank of each tile in each suit, at `suit * tiles + tile`; higher wins. */
   private readonly rank: Int8Array;
   /** Doubles Follow Me: per pip, the tiles with that pip. */
   private readonly pipMask: Int32Array;
-  private readonly followMe: boolean;
 
   constructor(tiles: readonly Tile[], contract: Contract) {
     if (tiles.length > MAX_TILES) throw new RangeError(`a set of ${tiles.length} tiles is too big for one mask`);
@@ -108,6 +111,12 @@ export class CompiledRules {
         tiles,
         (_t, u) => ((this.suitMask[suit] ?? 0) & bit(u)) !== 0 && this.rankOf(u, suit) > this.rankOf(i, suit),
       );
+    });
+    this.above = Int32Array.from({ length: SUITS * tiles.length }, (_, at) => {
+      const s = Math.floor(at / tiles.length);
+      const inSuit = this.suitMask[s] ?? 0;
+      const rank = this.rankOf(at % tiles.length, s);
+      return maskWhere(tiles, (_t, u) => (inSuit & bit(u)) !== 0 && this.rankOf(u, s) > rank);
     });
     this.aboveInSuit = Int32Array.from(tiles, (_, i) => {
       const suit = this.soleSuit[i] ?? -1;

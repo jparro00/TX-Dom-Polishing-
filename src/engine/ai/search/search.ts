@@ -9,6 +9,7 @@ import type { MoveList, Turn } from "./ordering.ts";
 import { distinctMoves, orderMoves, promote } from "./ordering.ts";
 import type { CompiledRules } from "./rules.ts";
 import { bit, tilesIn } from "./rules.ts";
+import { sureTricks } from "./sure-tricks.ts";
 import { leaderKey, tileKey, TranspositionTable } from "./table.ts";
 
 /** Plays in a hand: up to six seats, up to eight tricks. */
@@ -42,6 +43,8 @@ export interface SearchStart {
 export class Search {
   readonly rules: CompiledRules;
   private readonly measure: Measure;
+  /** Each side's measure grows by the tricks it takes itself (every objective but Nello). */
+  private readonly sidesScoreOwnTricks: boolean;
   private readonly nextSeat: readonly number[];
   private readonly inPlay: number;
   private readonly hands: Int32Array;
@@ -83,6 +86,7 @@ export class Search {
   constructor(start: SearchStart) {
     this.rules = start.rules;
     this.measure = start.measure;
+    this.sidesScoreOwnTricks = start.measure.favoured.every((f, seat) => f === start.measure.scores[seat]);
     this.nextSeat = start.nextSeat;
     this.inPlay = start.inPlay;
     this.budget = start.budget;
@@ -132,6 +136,11 @@ export class Search {
     return this.liveMask;
   }
 
+  /** Every tile still in a hand or in the trick but not in the hand of the seat to play. */
+  outside(): number {
+    return this.liveMask & ~(this.hands[this.turn] ?? 0);
+  }
+
   /** Whether leading `t` now offers a call for the double. */
   mayCall(t: number): boolean {
     return this.trickLength === 0 && this.callOpen && this.rules.callable(t);
@@ -155,16 +164,36 @@ export class Search {
     return this.trickLength === 0 ? -1 : (this.trickTile[this.base] ?? -1);
   }
 
+  /**
+   * At a trick's start, whether the leader's sure tricks settle the question: yes when the bidding side leads and they
+   * reach `need`, no when the other side leads and they leave less than `need` to gain; null when they don't. Only for
+   * a measure that counts a side's own tricks (not Nello, where the bidder plays to lose them).
+   */
+  private settledBySureTricks(need: number): boolean | null {
+    if (!this.sidesScoreOwnTricks) return null;
+    const hand = this.hands[this.leader] ?? 0;
+    const sure = sureTricks(this.rules, hand, this.liveMask & ~hand, this.measure.countsPoints);
+    if (sure === 0) return null;
+    if (this.measure.favoured[this.leader] === 1) return need <= sure ? true : null;
+    return need > this.most() - sure ? false : null;
+  }
+
   private reach(need: number): boolean {
     if (need <= 0) return true;
     if (need > this.most()) return false;
     this.visited++;
     if (this.visited > this.budget) throw new OutOfBudget("the search used its budget of nodes");
-    if (this.trickLength > 0) return this.tryMoves(need, -1);
+    return this.trickLength > 0 ? this.tryMoves(need, -1) : this.reachFromTrickStart(need);
+  }
+
+  /** `reach` at a trick's start: what the table knows, then the leader's sure tricks, before searching. */
+  private reachFromTrickStart(need: number): boolean {
     const key = this.handsKey ^ leaderKey(this.leader);
     const known = this.table.find(key, this.hands, this.leader);
     if (known !== null && known.lower >= need) return true;
     if (known !== null && known.upper < need) return false;
+    const sure = this.settledBySureTricks(need);
+    if (sure !== null) return sure;
     const reached = this.tryMoves(need, known !== null ? known.move : -1);
     this.table.record(key, this.hands, this.leader, {
       need,
@@ -192,7 +221,7 @@ export class Search {
     const favoured = this.measure.favoured[this.turn] === 1;
     const at = (this.base + this.trickLength) * MAX_HAND;
     this.moves.at = at;
-    const moves = distinctMoves(this.rules, this.legalMoves(), this.liveMask);
+    const moves = distinctMoves(this.rules, this.legalMoves(), this.liveMask, this.outside());
     const n = orderMoves(this.rules, moves, this.turnSoFar(), this.measure, this.moves);
     if (first >= 0 && (moves & bit(first)) !== 0) promote(this.moves, n, first);
     for (let i = at; i < at + n; i++) {

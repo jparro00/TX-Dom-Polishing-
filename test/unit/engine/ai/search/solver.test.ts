@@ -156,14 +156,34 @@ test("alike tiles: trumps with nothing still out between them and the same count
   const hand = mask(["65", "63", "62", "64", "11"]);
   const live = hand | mask(["66", "61", "60", "33"]);
   // 6-3 and 6-2 are alike (6-3 searched); 6-5 and 6-4 are not (the 6-4 counts 10); the 1-1 has no other end.
-  assert.deepEqual(rules.tilesOf(distinctMoves(rules, hand, live)).sort(), ["11", "63", "64", "65"]);
+  assert.deepEqual(rules.tilesOf(distinctMoves(rules, hand, live, live & ~hand)).sort(), ["11", "63", "64", "65"]);
   // With the 6-1 played out, the 6-0 isn't between; with it still out, a hand's 6-2 and 6-0 differ.
   const gap = mask(["62", "60"]);
-  assert.deepEqual(rules.tilesOf(distinctMoves(rules, gap, gap | mask(["61"]))).sort(), ["60", "62"]);
-  assert.deepEqual(rules.tilesOf(distinctMoves(rules, gap, gap)), ["62"]);
-  // In no trump a tile follows two suits, so none is alike to another.
+  assert.deepEqual(rules.tilesOf(distinctMoves(rules, gap, gap | mask(["61"]), mask(["61"]))).sort(), ["60", "62"]);
+  assert.deepEqual(rules.tilesOf(distinctMoves(rules, gap, gap, 0)), ["62"]);
+});
+
+test("alike tiles: off tiles whose other suits nobody else holds are searched once", () => {
   const noTrump = new CompiledRules(T42.tiles, { kind: "noTrump" });
-  assert.equal(distinctMoves(noTrump, mask(["63", "62"]), mask(["63", "62"])), mask(["63", "62"]));
+  const mask = (tiles: Tile[]): number => noTrump.maskOf(tiles);
+  const hand = mask(["63", "62"]);
+  // In no trump a tile follows two suits: while someone else holds a three or a two, the 6-3 and the 6-2 differ.
+  assert.equal(distinctMoves(noTrump, hand, hand | mask(["31"]), mask(["31"])), hand);
+  assert.equal(distinctMoves(noTrump, hand, hand | mask(["21"]), mask(["21"])), hand);
+  // Once only sixes and ones are held elsewhere, both are sixes with nothing between them.
+  const sixes = mask(["66", "11"]);
+  assert.deepEqual(noTrump.tilesOf(distinctMoves(noTrump, hand, hand | sixes, sixes)), ["63"]);
+  // A six held elsewhere between them keeps the 6-4 and the 6-2 apart.
+  const apart = mask(["64", "62"]);
+  assert.equal(distinctMoves(noTrump, apart, apart | sixes | mask(["63"]), sixes | mask(["63"])), apart);
+  // The 2-0 leads the dead two, the 5-2 leads the live five: they differ even with the twos dead.
+  const fives = mask(["55"]);
+  assert.equal(distinctMoves(noTrump, mask(["20", "52"]), mask(["20", "52"]) | fives, fives), mask(["20", "52"]));
+  // In Sixes, two off tiles leading dead suits are alike: nobody has to follow either, and only a trump beats them.
+  const sixesTrump = new CompiledRules(T42.tiles, SIXES);
+  const pair = sixesTrump.maskOf(["53", "42"]);
+  const trumps = sixesTrump.maskOf(["66", "61"]);
+  assert.equal(distinctMoves(sixesTrump, pair, pair | trumps, trumps), sixesTrump.maskOf(["53"]));
 });
 
 // The opponents hold the 6-6 and the 6-1. Led with a call, the 6-3 draws the 6-6, and the 6-4 then takes the last

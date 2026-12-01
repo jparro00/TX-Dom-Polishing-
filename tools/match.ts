@@ -47,6 +47,8 @@ export interface Timing {
   decisions: number;
   totalMs: number;
   maxMs: number;
+  /** Each decision's time in the play of a hand, in the order made. */
+  readonly playMs: number[];
 }
 
 export interface MatchResult {
@@ -164,6 +166,7 @@ function move(table: Table, spec: MatchSpec, view: SeatView): Action | null {
   timing.decisions++;
   timing.totalMs += ms;
   timing.maxMs = Math.max(timing.maxMs, ms);
+  if (view.phase === "play") timing.playMs.push(ms);
   return action;
 }
 
@@ -207,8 +210,8 @@ export function playMatch(spec: MatchSpec): MatchResult {
   const deals = Math.floor(spec.games / ways.length);
   const tally = [emptyTally(), emptyTally()] as const;
   const time: [Timing, Timing] = [
-    { decisions: 0, totalMs: 0, maxMs: 0 },
-    { decisions: 0, totalMs: 0, maxMs: 0 },
+    { decisions: 0, totalMs: 0, maxMs: 0, playMs: [] },
+    { decisions: 0, totalMs: 0, maxMs: 0, playMs: [] },
   ];
   const hands = { dealt: 0, thrownIn: 0 };
   const shares: number[] = [];
