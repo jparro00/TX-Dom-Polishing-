@@ -210,3 +210,22 @@ test("Call for the Double: the solver leads the small trump and calls", () => {
   ]);
   assert.deepEqual(answers({ ...CALL, callOpen: false }, { kind: "points", target: 11 }), { "63": false, "64": false });
 });
+
+// Seat 1 holds the 6-6: whenever it plays it, it takes that trick, so 84 fails whatever the bidder leads.
+const TOP_TRUMP_OUT = position({
+  hands: [
+    ["65", "64", "55", "44", "33"],
+    ["66", "50", "40", "30", "20"],
+    ["63", "54", "43", "32", "21"],
+    ["62", "53", "42", "31", "10"],
+  ],
+  leader: 0,
+  points: [12, 0],
+});
+
+test("the top trump's trick is sure for its side: against 84, the 6-6 held by a defender settles it at the next trick", () => {
+  const solved = solveMoves(TOP_TRUMP_OUT, { kind: "allTricks" }, BUDGET);
+  assert.ok(solved.moves.every((m) => m.makes === false));
+  // Each lead is searched only to the end of its first trick: 22 nodes, against 292 without the bound.
+  assert.ok(solved.nodes < 100, `${solved.nodes} nodes`);
+});

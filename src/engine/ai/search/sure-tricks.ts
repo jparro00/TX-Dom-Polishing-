@@ -33,3 +33,17 @@ function topOfSuit(rules: CompiledRules, s: number, hand: number, outside: numbe
   }
   return sure;
 }
+
+/**
+ * The highest trump still in a hand, or -1 when none is (or the contract has no trumps). It takes the trick it is
+ * played to, whoever leads and whatever the others hold: a trump beats every tile that isn't one, and no trump ranks
+ * above it.
+ */
+export function topTrump(rules: CompiledRules, live: number): number {
+  const order = rules.bySuitRank[TRUMP] ?? [];
+  for (let i = order.length - 1; i >= 0; i--) {
+    const t = order[i] ?? 0;
+    if ((live & bit(t)) !== 0) return t;
+  }
+  return -1;
+}

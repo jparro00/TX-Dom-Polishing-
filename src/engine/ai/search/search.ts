@@ -9,7 +9,7 @@ import type { MoveList, Turn } from "./ordering.ts";
 import { distinctMoves, orderMoves, promote } from "./ordering.ts";
 import type { CompiledRules } from "./rules.ts";
 import { bit, tilesIn } from "./rules.ts";
-import { sureTricks } from "./sure-tricks.ts";
+import { sureTricks, topTrump } from "./sure-tricks.ts";
 import { leaderKey, tileKey, TranspositionTable } from "./table.ts";
 
 /** Plays in a hand: up to six seats, up to eight tricks. */
@@ -165,17 +165,34 @@ export class Search {
   }
 
   /**
-   * At a trick's start, whether the leader's sure tricks settle the question: yes when the bidding side leads and they
-   * reach `need`, no when the other side leads and they leave less than `need` to gain; null when they don't. Only for
-   * a measure that counts a side's own tricks (not Nello, where the bidder plays to lose them).
+   * At a trick's start, whether what each side is sure to take settles the question: yes when the bidding side's sure
+   * gain reaches `need`, no when the other side's leaves less than `need` to gain; null when neither does. A side is
+   * sure of its leader's sure tricks, and of the trick the top trump takes (whoever holds it). The larger of the two,
+   * not their sum: when the leader's sure tricks don't hold the top trump they hold no trump at all, and none outside
+   * it either. Only for a measure that counts a side's own tricks (not Nello, where the bidder plays to lose them).
    */
   private settledBySureTricks(need: number): boolean | null {
     if (!this.sidesScoreOwnTricks) return null;
     const hand = this.hands[this.leader] ?? 0;
-    const sure = sureTricks(this.rules, hand, this.liveMask & ~hand, this.measure.countsPoints);
-    if (sure === 0) return null;
-    if (this.measure.favoured[this.leader] === 1) return need <= sure ? true : null;
-    return need > this.most() - sure ? false : null;
+    const leaderSure = sureTricks(this.rules, hand, this.liveMask & ~hand, this.measure.countsPoints);
+    const leaderOurs = this.measure.favoured[this.leader] === 1;
+    const top = this.topTrumpTrick();
+    const ours = Math.max(leaderOurs ? leaderSure : 0, top.ours ? top.worth : 0);
+    const theirs = Math.max(leaderOurs ? 0 : leaderSure, top.ours ? 0 : top.worth);
+    if (need <= ours) return true;
+    return need > this.most() - theirs ? false : null;
+  }
+
+  /**
+   * What the trick the top trump takes is sure to add to the measure for the side holding it (0 when no trump is
+   * left: only that tile's count is sure, not the others'), and whether that is the bidding side.
+   */
+  private topTrumpTrick(): { worth: number; ours: boolean } {
+    const top = topTrump(this.rules, this.liveMask);
+    if (top < 0) return { worth: 0, ours: false };
+    const worth = 1 + (this.measure.countsPoints ? (this.rules.count[top] ?? 0) : 0);
+    const holder = this.hands.findIndex((hand) => (hand & bit(top)) !== 0);
+    return { worth, ours: this.measure.favoured[holder] === 1 };
   }
 
   private reach(need: number): boolean {

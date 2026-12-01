@@ -4,21 +4,21 @@
 // default)
 
 import { chooseAction } from "../src/engine/ai/bot.ts";
-import { searchPlay } from "../src/engine/ai/search-play.ts";
 import { isGameId } from "../src/engine/games.ts";
 import { loadBaseline } from "./baseline.ts";
 import type { Bot, BotTally, MatchResult, Timing } from "./match.ts";
 import { playMatch } from "./match.ts";
 
-/** Today's bots with Texas 42's trump hands played by sampling and solving (search-play.ts). */
-const search: Bot = (view) => (view.game === "moon" ? null : searchPlay(view)) ?? chooseAction(view);
-
-/** The bots a match can name: today's, the searching bot, and the baseline (today's as of 2026-12-01) where git has it. */
+/**
+ * The bots a match can name: today's, the baseline (today's as of 2026-12-01) where git has it, and `search`, kept as
+ * a name for today's since R-042 wired its search play (search-play.ts) into Texas 42's trump hands.
+ */
 async function namedBots(): Promise<{ readonly [name: string]: Bot }> {
   const baseline = await loadBaseline();
-  if ("bot" in baseline) return { today: chooseAction, search, baseline: baseline.bot };
+  const today = { today: chooseAction, search: chooseAction };
+  if ("bot" in baseline) return { ...today, baseline: baseline.bot };
   console.error(baseline.missing);
-  return { today: chooseAction, search };
+  return today;
 }
 
 const BIG_NAME = { t42: "84", tn51: "102", moon: "shoot" } as const;
