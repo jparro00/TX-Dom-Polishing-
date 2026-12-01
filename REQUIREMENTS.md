@@ -3,7 +3,12 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (42)
+## Active (43)
+
+### Ai
+
+- **R-043** Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions stay fast enough for that.
+  > "For now we will keep the bots on the same thread"
 
 ### Architecture
 

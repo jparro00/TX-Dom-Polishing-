@@ -214,6 +214,9 @@ feedback:
     from the opposing team for as long as possible.  Holding a blank one for instance keeps open the need
     for other players holding ones and throwing that off early with signal to the other team that they
     can throw away double one or whatever
+- id: F-053
+  date: 2026-12-01 11:29
+  said: For now we will keep the bots on the same thread
 requirements:
 - id: R-001
   status: active
@@ -759,3 +762,14 @@ requirements:
       as possible (e.g. holding a blank-one keeps the other side guessing about ones instead of letting
       them throw off the double-one). Claude designs the approach. Tuned in tx-dom first, then brought
       to the fork'
+- id: R-043
+  status: active
+  area: ai
+  text: Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions
+    stay fast enough for that.
+  history:
+  - date: 2026-12-01 11:29
+    change: added
+    feedback: F-053
+    text: Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions
+      stay fast enough for that.
