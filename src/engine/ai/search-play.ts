@@ -37,7 +37,7 @@ function objectiveOf(view: SeatView): Objective {
 }
 
 /** A seed from everything the view shows this seat: its hand and the hand's public history. */
-function seedOf(view: SeatView): Seed {
+export function seedOf(view: SeatView): Seed {
   const text = JSON.stringify([view.seat, view.handNo, view.hand, view.bids, view.tricks, view.trick, view.marks]);
   const words = [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b].map((basis) => {
     let hash = basis;
