@@ -266,11 +266,15 @@ export function playMatch(spec: MatchSpec): MatchResult {
   };
 }
 
-/** A bid's level as the tallies name it: its points, its marks ("2x") or Texas Moon's tricks, with Nello or a shoot. */
+/**
+ * A bid's level as the tallies name it: its points, its marks ("2x") or Texas Moon's tricks, or a shoot; a Nello has
+ * no points (R-046), so "Nello", or its marks when 2 or more ("2x Nello").
+ */
 export function levelOf(bid: Event<"bid">["bid"]): string {
   if ("tricks" in bid) return bid.shoot ? "shoot" : String(bid.tricks);
-  const level = bid.marks > 1 ? `${bid.marks}x` : String(bid.points);
-  return bid.nello ? `${level} Nello` : level;
+  const marks = bid.marks > 1 ? `${bid.marks}x` : "";
+  if (bid.nello) return marks === "" ? "Nello" : `${marks} Nello`;
+  return marks === "" ? String(bid.points) : marks;
 }
 
 function addTallies(a: BotTally, b: BotTally): BotTally {
