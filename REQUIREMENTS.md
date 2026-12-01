@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (39)
+## Active (41)
 
 ### Architecture
 
@@ -26,6 +26,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-003** The multiplayer server is hosted on MINI as one of Josh's joshparrott.com apps.
   > "hosting on mini on joshparrott.com for now as one of my apps."
+- **R-040** The server runs behind any host: a hosting service like Render, or Cloudflare Tunnel on a Raspberry Pi or John's own machine (listening address and proxy address header are settings; the app opens from its saved copy without a join code); the README documents each deploy option
+  > "Make the updates so that the app accepts general server architecture and document options in the readme for deploying. He might use a service like render or he might use cloudflare and something like ..."
 
 ### Layout
 
@@ -64,6 +66,11 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-028** Ending a game in the middle leaves no stray bot processes, including a hosted multiplayer game when the last person leaves
   > "Confirm ending games in the middle doesn't leave stray bot processes. Including if I host a multiplayer game and I'm the last person to leave."
+
+### Testing
+
+- **R-041** The browser end-to-end tests (online games on two phones, Texas 42 screens at each size) live in the repo under test/e2e and run with npm run e2e
+  > "Make the updates so that the app accepts general server architecture and document options in the readme for deploying. He might use a service like render or he might use cloudflare and something like ..."
 
 ### Ui
 

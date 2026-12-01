@@ -180,6 +180,11 @@ feedback:
   said: Claude code only is fine. Close the other gaps. His agent doesn't know anything about the hosting,
     so make sure that's included. He already has some render relay or something, so it should know what
     his options are for hosting.
+- id: F-049
+  date: 2026-12-01 07:04
+  said: Make the updates so that the app accepts general server architecture and document options in the
+    readme for deploying. He might use a service like render or he might use cloudflare and something
+    like a raspberry pi or one of his own machines. Also move the tests into the repo as you have suggested
 requirements:
 - id: R-001
   status: active
@@ -660,3 +665,27 @@ requirements:
     feedback: F-048
     text: The handoff docs tell John's agent how the app is hosted and what his hosting options are, including
       the relay he already has
+- id: R-040
+  status: active
+  area: hosting
+  text: 'The server runs behind any host: a hosting service like Render, or Cloudflare Tunnel on a Raspberry
+    Pi or John''s own machine (listening address and proxy address header are settings; the app opens
+    from its saved copy without a join code); the README documents each deploy option'
+  history:
+  - date: 2026-12-01 07:04
+    change: added
+    feedback: F-049
+    text: 'The server runs behind any host: a hosting service like Render, or Cloudflare Tunnel on a Raspberry
+      Pi or John''s own machine (listening address and proxy address header are settings; the app opens
+      from its saved copy without a join code); the README documents each deploy option'
+- id: R-041
+  status: active
+  area: testing
+  text: The browser end-to-end tests (online games on two phones, Texas 42 screens at each size) live
+    in the repo under test/e2e and run with npm run e2e
+  history:
+  - date: 2026-12-01 07:04
+    change: added
+    feedback: F-049
+    text: The browser end-to-end tests (online games on two phones, Texas 42 screens at each size) live
+      in the repo under test/e2e and run with npm run e2e
