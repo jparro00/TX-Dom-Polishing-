@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (46)
+## Active (48)
 
 ### Ai
 
@@ -84,8 +84,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 ### Texas42
 
-- **R-046** Texas 42: once Nello is bid, the only bids that can beat it are 84 (2 marks) or another Nello; no point bid (31, 41, 42...) beats Nello.
-  > "also a 31 bid just beat nelo, which is not legal. only 2 marks (84) is allowed over nelo, or another nelo itself"
+- **R-046** Texas 42 Nello ranking: a Nello bid beats every points bid, 42 included, and no points bid beats a Nello. The first Nello is always 1 mark. Over a Nello, only 2 marks: 84 or a 2-mark Nello. From there bids always go up one mark, Nello or not (a 3-mark Nello beats 84). _(clarified 2026-12-01)_
+  > "nello beats 42, 42 does not beat nello. first nelo is always 1 point. to over bid nelo with nelo, the second one has to be 2 marks. 84 beats nelo. nelo 3 marks beats 84 (they always go up a mark)"
 
 ### Ui
 
@@ -141,3 +141,7 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "it actually seems fine on phone, it's desktop that is stuttering"
 - **R-045** The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider under the high bid it bids Nello at the lowest legal level.
   > "also nelo is blocked when the bid is below the high bid. nelo shouldn't ever be blocked"
+- **R-047** The bid card never shows a scroll bar when its content fits (on desktop it showed one that scrolled only a few pixels).
+  > "see screenshot from desktop where this scroll bar does nothing (scrolls a few pixels)"
+- **R-048** The lead and trump shown during play are drawn in the domino style the player has selected.
+  > "the lead and the trump should match the domino style I have selected"

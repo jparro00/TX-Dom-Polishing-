@@ -231,6 +231,17 @@ feedback:
   date: 2026-12-01 14:26
   said: also a 31 bid just beat nelo, which is not legal.  only 2 marks (84) is allowed over nelo, or
     another nelo itself
+- id: F-058
+  date: 2026-12-01 14:40
+  said: nello beats 42, 42 does not beat nello.  first nelo is always 1 point.  to over bid nelo with
+    nelo, the second one has to be 2 marks.  84 beats nelo. nelo 3 marks beats 84 (they always go up a
+    mark)
+- id: F-059
+  date: 2026-12-01 14:52
+  said: see screenshot from desktop where this scroll bar does nothing (scrolls a few pixels)
+- id: F-060
+  date: 2026-12-01 14:52
+  said: the lead and the trump should match the domino style I have selected
 requirements:
 - id: R-001
   status: active
@@ -817,11 +828,38 @@ requirements:
 - id: R-046
   status: active
   area: texas42
-  text: 'Texas 42: once Nello is bid, the only bids that can beat it are 84 (2 marks) or another Nello;
-    no point bid (31, 41, 42...) beats Nello.'
+  text: 'Texas 42 Nello ranking: a Nello bid beats every points bid, 42 included, and no points bid beats
+    a Nello. The first Nello is always 1 mark. Over a Nello, only 2 marks: 84 or a 2-mark Nello. From
+    there bids always go up one mark, Nello or not (a 3-mark Nello beats 84).'
   history:
   - date: 2026-12-01 14:26
     change: added
     feedback: F-057
     text: 'Texas 42: once Nello is bid, the only bids that can beat it are 84 (2 marks) or another Nello;
       no point bid (31, 41, 42...) beats Nello.'
+  - date: 2026-12-01 14:40
+    change: clarified
+    feedback: F-058
+    text: 'Texas 42 Nello ranking: a Nello bid beats every points bid, 42 included, and no points bid
+      beats a Nello. The first Nello is always 1 mark. Over a Nello, only 2 marks: 84 or a 2-mark Nello.
+      From there bids always go up one mark, Nello or not (a 3-mark Nello beats 84).'
+- id: R-047
+  status: active
+  area: ui
+  text: The bid card never shows a scroll bar when its content fits (on desktop it showed one that scrolled
+    only a few pixels).
+  history:
+  - date: 2026-12-01 14:52
+    change: added
+    feedback: F-059
+    text: The bid card never shows a scroll bar when its content fits (on desktop it showed one that scrolled
+      only a few pixels).
+- id: R-048
+  status: active
+  area: ui
+  text: The lead and trump shown during play are drawn in the domino style the player has selected.
+  history:
+  - date: 2026-12-01 14:52
+    change: added
+    feedback: F-060
+    text: The lead and trump shown during play are drawn in the domino style the player has selected.
