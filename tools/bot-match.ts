@@ -1,16 +1,20 @@
 // Prints a match between two bots (match.ts): games won by each with a 95% interval, how each bids and how its
 // contracts fare, and how long each takes to decide a move.
-// Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B]   (bots by name, `today` by default)
+// Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B]   (bots: today, baseline; `today` by default)
 
 import { chooseAction } from "../src/engine/ai/bot.ts";
 import { isGameId } from "../src/engine/games.ts";
+import { loadBaseline } from "./baseline.ts";
 import type { Bot, BotTally, MatchResult, Timing } from "./match.ts";
 import { playMatch } from "./match.ts";
 
-/** The bots a match can name. */
-const BOTS: { readonly [name: string]: Bot } = {
-  today: chooseAction,
-};
+/** The bots a match can name: today's, and the baseline (today's as of 2026-12-01) where git has it. */
+async function namedBots(): Promise<{ readonly [name: string]: Bot }> {
+  const baseline = await loadBaseline();
+  if ("bot" in baseline) return { today: chooseAction, baseline: baseline.bot };
+  console.error(baseline.missing);
+  return { today: chooseAction };
+}
 
 const BIG_NAME = { t42: "84", tn51: "102", moon: "shoot" } as const;
 
@@ -49,12 +53,13 @@ function table(result: MatchResult, names: readonly [string, string]): string {
   return lines.join("\n");
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const [game, games = "1000", a = "today", b = "today"] = process.argv.slice(2);
-  const botA = BOTS[a];
-  const botB = BOTS[b];
+  const bots = await namedBots();
+  const botA = bots[a];
+  const botB = bots[b];
   if (!isGameId(game) || botA === undefined || botB === undefined || !(Number(games) > 0)) {
-    console.error(`usage: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B]; bots: ${Object.keys(BOTS)}`);
+    console.error(`usage: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B]; bots: ${Object.keys(bots)}`);
     process.exitCode = 2;
     return;
   }
@@ -65,4 +70,4 @@ function main(): void {
   console.log(table(result, [a, b]));
 }
 
-main();
+await main();

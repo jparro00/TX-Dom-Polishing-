@@ -1,21 +1,30 @@
 // The strength harness (tools/match.ts): bot against bot on the same seeded deals, every seating of the two, in each
-// game. It must run each game to its end, repeat itself exactly, call two equal bots even and tell a stronger bot from
-// a weaker one. Later stages of R-042 add their "the new bot beats the old" matches here.
+// game. It must run each game to its end, repeat itself exactly, call today's bots even with the baseline (today's
+// bots frozen at a commit, tools/baseline.ts) and tell a stronger bot from a weaker one. Later stages of R-042 add
+// their "the new bot beats the baseline" matches here.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chooseAction } from "../../../../src/engine/ai/bot.ts";
 import type { GameId } from "../../../../src/engine/games.ts";
+import { loadBaseline } from "../../../../tools/baseline.ts";
 import type { Bot, MatchResult } from "../../../../tools/match.ts";
 import { playMatch } from "../../../../tools/match.ts";
 import { games } from "../../scale.ts";
 
-/** Games a match plays: a few in `npm test`, the counts R-042 measures by in `npm run test:stress`. */
+/**
+ * Games a baseline match plays: 4 (Texas Moon 6) in `npm test`; 200, 200 and 60 in `npm run test:stress`, about five
+ * minutes. The full counts R-042 measures by (1000, 1000, 300) come from `node tools/bot-match.ts`.
+ */
 const MATCH_GAMES: { readonly [Game in GameId]: number } = {
-  t42: games(4, 1000),
-  tn51: games(4, 1000),
-  moon: games(6, 300),
+  t42: games(4, 200),
+  tn51: games(4, 200),
+  moon: games(6, 60),
 };
+
+const baseline = await loadBaseline();
+/** Skips the baseline matches, saying why, where git or the baseline commit is missing (a shallow clone). */
+const skipBaseline = "missing" in baseline ? baseline.missing : false;
 
 const GAME_IDS = ["t42", "tn51", "moon"] as const;
 
@@ -40,10 +49,10 @@ for (const game of GAME_IDS) {
     assert.deepEqual(untimed(playMatch(spec)), untimed(result));
   });
 
-  test(`${game}: today's bots against themselves come out even`, () => {
-    const result = playMatch({ game, games: MATCH_GAMES[game], a: chooseAction, b: chooseAction });
+  test(`${game}: today's bots against the baseline come out even`, { skip: skipBaseline }, () => {
+    if (!("bot" in baseline)) return;
+    const result = playMatch({ game, games: MATCH_GAMES[game], a: chooseAction, b: baseline.bot });
     assert.ok(result.share.low <= 0.5 && result.share.high >= 0.5, JSON.stringify(result.share));
-    assert.deepEqual(result.a, result.b, "seated every way on the same deals, equal bots do the same");
   });
 
   test(`${game}: today's bots beat a bot that plays the first move offered`, () => {
