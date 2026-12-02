@@ -3,8 +3,8 @@
 
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import type { Phone } from "./phone.ts";
-import { openPhone, tapOnHome } from "./phone.ts";
+import type { Phone, TileSpot } from "./phone.ts";
+import { handTiles, openPhone, readTable, tapOnHome } from "./phone.ts";
 import { Player } from "./player.ts";
 import type { Rig } from "./rig.ts";
 
@@ -37,4 +37,18 @@ export async function playUntil(player: Player, what: string, reached: () => Pro
     assert.deepEqual(player.phone.pageErrors, [], "page errors");
   }
   assert.fail(`never reached ${what}`);
+}
+
+/** Your face-up tiles, left to right, by element. */
+export async function yourTiles(page: Page): Promise<TileSpot[]> {
+  return handTiles(await readTable(page)).sort((a, b) => a.x - b.x);
+}
+
+/** Steps the player to their turn with all seven tiles still in hand: their first play of a hand. */
+export async function untilFullTurn(player: Player): Promise<void> {
+  const page = player.phone.page;
+  await playUntil(player, "your turn with a full hand", async () => {
+    const table = await readTable(page);
+    return table.head === null && table.myTurn && handTiles(table).length === 7;
+  });
 }

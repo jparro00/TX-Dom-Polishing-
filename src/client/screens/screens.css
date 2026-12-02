@@ -392,9 +392,13 @@
 .scores.three.stacked .line {
   grid-column: auto;
 }
-/* A press on a tile may be a drag across your hand (R-054) or a swipe up to trade, never a scroll or zoom. */
+/*
+ * A press on a tile may be a drag across your hand (R-054), a swipe up to trade, or a long press to turn it (R-055):
+ * never a scroll, a zoom or iOS's long-press callout.
+ */
 .game .tile {
   touch-action: none;
+  -webkit-touch-callout: none;
 }
 /* A mouse drag or swipe passes over the table's names and captions: it selects none of them. */
 .game {

@@ -7,16 +7,11 @@ import type { TestContext } from "node:test";
 import { test } from "node:test";
 import type { Page } from "playwright";
 import type { Phone, TileSpot } from "./phone.ts";
-import { handTiles, readTable, settle, shotsOnFailure } from "./phone.ts";
+import { readTable, settle, shotsOnFailure } from "./phone.ts";
 import { rigFor } from "./rig.ts";
-import { playUntil, soloGame } from "./solo.ts";
+import { playUntil, soloGame, untilFullTurn, yourTiles as hand } from "./solo.ts";
 
 const rig = rigFor([42, 0, 0, 1]);
-
-/** Your face-up tiles, left to right, by element. */
-async function hand(page: Page): Promise<TileSpot[]> {
-  return handTiles(await readTable(page)).sort((a, b) => a.x - b.x);
-}
 
 const ids = (spots: readonly TileSpot[]): number[] => spots.map((s) => s.index);
 
@@ -42,10 +37,7 @@ async function checkDrag(phones: Phone[]): Promise<void> {
   await drag(page, first, last);
   assert.deepEqual(ids(await hand(page)), [...ids(dealt).slice(1), first.index], "the first tile went to the end");
 
-  await playUntil(player, "your turn with a full hand", async () => {
-    const table = await readTable(page);
-    return table.head === null && table.myTurn && handTiles(table).length === 7;
-  });
+  await untilFullTurn(player);
   const before = await hand(page);
   const end = before.at(-1);
   const start = before[0];

@@ -336,15 +336,15 @@ export class TileLayer {
     tile.el.style.transform = restTransform(at);
   }
 
-  /** Lets go of the element held at `from`: it settles into `pose`, its place in the row. */
-  drop(id: number, from: Place, pose: Pose): void {
+  /** Lets go of the element held at `from`: it settles into `pose`, its place in the row, in `ms`. */
+  drop(id: number, from: Place, pose: Pose, ms = SETTLE_MS): void {
     const tile = this.#tile(id);
     const keys: Key[] = [
       { at: 0, place: from, ease: EMPHASIZED },
-      { at: SETTLE_MS, place: placeOf(pose), ease: null },
+      { at: ms, place: placeOf(pose), ease: null },
     ];
     this.#stop(tile);
-    this.#start(tile, { keys, face: null, swap: null, total: SETTLE_MS }, 1, pose);
+    this.#start(tile, { keys, face: null, swap: null, total: ms }, 1, pose);
   }
 
   /** Marks one element as the hint (the menu's Hint), or none with null. */

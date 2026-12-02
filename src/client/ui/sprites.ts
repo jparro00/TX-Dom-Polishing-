@@ -8,7 +8,7 @@ import type { Seat } from "../../engine/seats.ts";
 import { atSeat, seatAt, seatsOf } from "../../engine/seats.ts";
 import { GAMES } from "../../engine/games.ts";
 import type { Tile } from "../../engine/tiles.ts";
-import { handOrder } from "./hand-order.ts";
+import { handOrder, liesTurned } from "./hand-order.ts";
 import { historySlots } from "./history.ts";
 import type { Geometry, Place, Point, Row } from "./layout/frame.ts";
 import { atPlace, cellAt, tileInRow } from "./layout/frame.ts";
@@ -97,7 +97,10 @@ export function yourOrder(table: Table): Tile[] {
   return handOrder([...table.hand, ...played.map((p) => p.tile)], table.contract, table.arranged ?? null);
 }
 
-/** Your hand, each tile in its place in your order, so a tile never moves when another is played. */
+/**
+ * Your hand, each tile in its place in your order, so a tile never moves when another is played, and turned end for
+ * end when it lies with its low end on top (hand-order.ts liesTurned).
+ */
 function yourHand(table: Table, geo: Geometry): Sprite[] {
   const row = atPlace(geo.rows, 0);
   const me = table.seat;
@@ -105,11 +108,15 @@ function yourHand(table: Table, geo: Geometry): Sprite[] {
   const dealt = yourOrder(table);
   const playable = new Set(table.legal.flatMap((a) => (a.type === "play" ? [a.tile] : [])));
   const glow = laidDown(table, me);
+  const lie = (tile: Tile): Lie => ({
+    rot: row.rot + (liesTurned(tile, table.contract, table.turned ?? []) ? 180 : 0),
+    scale: row.scale,
+  });
   return dealt.flatMap((tile, i) =>
     table.hand.includes(tile)
       ? [
           {
-            ...faceUp(tile, tileInRow(row, i, dealt.length), row, me, "hand"),
+            ...faceUp(tile, tileInRow(row, i, dealt.length), lie(tile), me, "hand"),
             dim: playable.size > 0 && !playable.has(tile),
             glow,
           },

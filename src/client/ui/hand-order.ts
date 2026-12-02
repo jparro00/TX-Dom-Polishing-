@@ -5,11 +5,15 @@
 //
 // The order covers the tiles you were dealt this hand, the played ones too: a played tile's place stays empty, so a
 // tile never moves when another is played.
+//
+// Each tile lies with the suit it sorts under on top (a tile is drawn high end up, so a trump whose trump pip is its
+// low end lies turned), and the sort runs slowly enough to follow. A long press on a tile lifts it, and letting go
+// turns it end for end (R-055).
 
 import type { Contract, Suit } from "../../engine/core/contract.ts";
 import { ledSuit, rankIn } from "../../engine/core/contract.ts";
 import type { Tile } from "../../engine/tiles.ts";
-import { byHighFirst } from "../../engine/tiles.ts";
+import { byHighFirst, isDouble, low } from "../../engine/tiles.ts";
 import type { Row } from "./layout/frame.ts";
 import { tileInRow } from "./layout/frame.ts";
 
@@ -18,6 +22,19 @@ export const DRAG_PX = 10;
 
 /** How high a dragged tile is lifted above its row, so it shows it is picked up. */
 export const LIFT_PX = 8;
+
+/** How long a press on your tile, held still, takes to lift it for turning (R-055). */
+export const LONG_PRESS_MS = 450;
+
+/** How much bigger a tile lifted for turning is drawn, so it shows it is off the table. */
+export const LIFT_SCALE = 1.12;
+
+/** How long a tile let go after a long press takes to turn and settle back into its place. */
+export const TURN_MS = 320;
+
+/** The pace the hand sorts at when trump is named, against the game's speed, and the pause before it starts. */
+export const SORT_PACE = 0.5;
+export const SORT_PAUSE_MS = 250;
 
 /** Where a suit sorts: trump first, then doubles when they are a suit of their own (Nello), then pips high to low. */
 function suitPlace(suit: Suit): number {
@@ -52,6 +69,20 @@ export function handOrder(dealt: readonly Tile[], contract: Contract | null, cho
     if (!order.includes(t)) order.splice(Math.min(i, order.length), 0, t);
   });
   return order;
+}
+
+/**
+ * Whether `tile` lies turned, its low end on top: when it sorts under its low end (a trump whose trump pip is its low
+ * end), or you turned it; turning such a tile again puts its high end back on top.
+ */
+export function liesTurned(tile: Tile, contract: Contract | null, turned: readonly Tile[]): boolean {
+  const lowSuit = contract?.kind === "pip" && !isDouble(tile) && low(tile) === contract.pip;
+  return lowSuit !== turned.includes(tile);
+}
+
+/** The tiles turned, with `tile` turned once more (or back). */
+export function turnedOnce(turned: readonly Tile[], tile: Tile): Tile[] {
+  return turned.includes(tile) ? turned.filter((t) => t !== tile) : [...turned, tile];
 }
 
 /** The order with `tile` taken out and put back at index `to`. */
