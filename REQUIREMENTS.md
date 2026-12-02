@@ -11,8 +11,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "For now we will keep the bots on the same thread"
 - **R-049** Texas 42 bot: while the other team may still hold a trump, the bidder keeps leading trumps (bleeding them) rather than cashing an off or leading a side suit, unless another lead is clearly better; this hand is a test position
   > "Why did the bot throw off ok turn two instead of bleeding the rest if the trumps? [I proposed a test position from his hand plus a tie-break: the bidder keeps leading trumps while the other team might..."
-- **R-050** Texas 42 bot bidding: a bot overbids its partner's bid only with high confidence; it never bids more marks than the team needs to win the game; and it doesn't gamble a mark bid on getting its partner into the lead with a hand that can't make it
-  > "My partner over bid my 84 with 3 marks. 1 it over bid me (it should have high confidence to over bid me). 2 we only needed 2 points not 3. 3 and most importantly, as far as I can tell it didn't even h..."
+- **R-050** Texas 42 bot bidding: a bot overbids its partner's bid only with high confidence; it never bids more marks than the team needs to win the game; it doesn't gamble a mark bid on getting its partner into the lead with a hand that can't make it; and a weak hand (such as 2-2, 6-5, 3-0, 2-0, 4-3, 6-4, 0-0) is never rated as able to take every trick _(clarified 2026-12-01)_
+  > "Well hold on. Before you go claiming it just over rated its odds, what on earth is this hand? In what world does it win 84?"
 
 ### Architecture
 
