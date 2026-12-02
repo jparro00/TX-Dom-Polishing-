@@ -2,6 +2,7 @@
 // hands it one frame at a time (ui/playback.ts); it moves the tiles to the frame, with the frame's sound cues, and
 // redraws what is around them. Tapping one of your tiles plays it when that is a legal move; while Texas Moon's bid
 // winner chooses, swiping one of their tiles up trades it for the widow on the table, until the card sends the trade.
+// Dragging one of your tiles sideways moves it in your hand, and the others slide over (R-054).
 
 import type { GameEvent, GameId } from "../../engine/games.ts";
 import type { Tile } from "../../engine/tiles.ts";
@@ -11,16 +12,19 @@ import { cuesFor } from "../ui/cues.ts";
 import { dominoDefs } from "../ui/domino.ts";
 import { canHint, HINT_MS, hintOf } from "../ui/hint.ts";
 import { historyStrips } from "../ui/history.ts";
+import { claimTilePress, LIFT_PX, moved, nearestPlace } from "../ui/hand-order.ts";
 import { hud } from "../ui/hud.ts";
 import type { Geometry, Insets } from "../ui/layout/frame.ts";
-import { layout } from "../ui/layout/frame.ts";
+import { atPlace, layout, tileInRow } from "../ui/layout/frame.ts";
 import type { Frame } from "../ui/plan.ts";
 import type { Screen } from "../ui/playback.ts";
 import type { Cast } from "../ui/stage.ts";
+import { yourOrder } from "../ui/sprites.ts";
 import { cast, pile, transition } from "../ui/stage.ts";
 import type { Table } from "../ui/table.ts";
-import { swipeTrade, withTrade } from "../ui/table.ts";
-import { TileLayer } from "../ui/tile-layer.ts";
+import { swipeTrade, withArranged, withTrade } from "../ui/table.ts";
+import type { Place } from "../ui/tile-layer.ts";
+import { placeOf, TileLayer } from "../ui/tile-layer.ts";
 import type { Reading } from "../ui/viewport.ts";
 import { ScreenWatch } from "../ui/viewport.ts";
 import { BonesView } from "./bones-view.ts";
@@ -41,6 +45,33 @@ export interface GameActions extends PanelActions, MenuActions, SettingsActions 
 
 /** A press that ends this far above where it started, and more up than across, is a swipe up. */
 const SWIPE_PX = 24;
+
+/** A tap this soon after a drag is let go is the drag's own click: it plays nothing. */
+const AFTER_DRAG_MS = 400;
+
+/** A press on a tile: its element, where it started, and what it has become so far (hand-order.ts claimTilePress). */
+interface Press {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  claim: "tap" | "drag" | "other";
+}
+
+/** A tile of yours being dragged: its element and tile, where its place was when the drag began, and where it is held. */
+interface Drag {
+  readonly id: number;
+  readonly tile: Tile;
+  readonly fromX: number;
+  readonly pressX: number;
+  at: Place | null;
+}
+
+/** The order you dragged your tiles into, with the hand it is for and whether trump was named when you chose it. */
+interface Arranged {
+  readonly order: readonly Tile[];
+  readonly handNo: number;
+  readonly trumped: boolean;
+}
 
 export class GameScreen implements Screen {
   readonly #root = el("div", "game off");
@@ -71,8 +102,15 @@ export class GameScreen implements Screen {
   #speed = 1;
   /** Texas Moon: the tile swiped up to trade for the widow, shown traded until the trade is sent or the frame moves on. */
   #trade: Tile | null = null;
-  /** Where a press on a tile started: the tile's element and the point. */
-  #press: { readonly id: number; readonly x: number; readonly y: number } | null = null;
+  #press: Press | null = null;
+  #drag: Drag | null = null;
+  /** When the last drag was let go (performance.now()). */
+  #droppedAt = -Infinity;
+  /**
+   * Your tiles' order as you dragged it (R-054). Trump being named sorts the hand afresh, so an order chosen in the
+   * bidding goes then; one chosen after holds to the end of the hand.
+   */
+  #arranged: Arranged | null = null;
 
   constructor(parent: HTMLElement, actions: GameActions, sounds: Sounds, layers: Layers) {
     this.#actions = actions;
@@ -93,8 +131,11 @@ export class GameScreen implements Screen {
     this.#geo = this.#layOut(this.#read());
     tileLayer.addEventListener("click", (e) => this.#tapped(e.target));
     tileLayer.addEventListener("pointerdown", (e) => this.#pressed(e));
-    // A swipe ends wherever the finger leaves the screen: a mouse is over the felt by then, a finger still on the tile.
+    // A swipe or a drag ends wherever the finger leaves the screen: a mouse is over the felt by then, a finger still on
+    // the tile.
+    this.#root.addEventListener("pointermove", (e) => this.#movedPress(e));
     this.#root.addEventListener("pointerup", (e) => this.#released(e));
+    this.#root.addEventListener("pointercancel", () => this.#cancelled());
     this.#place();
     this.#watchScreen();
   }
@@ -117,6 +158,9 @@ export class GameScreen implements Screen {
     this.#cast = null;
     this.#table = null;
     this.#trade = null;
+    this.#arranged = null;
+    this.#drag = null;
+    this.#press = null;
     this.#panel.reset();
     this.#bones.close();
     this.#unmark();
@@ -146,8 +190,10 @@ export class GameScreen implements Screen {
     this.#latest = latest;
     this.#speed = speed;
     this.#keepTrade(table);
+    this.#keepArranged(table);
     this.#unmark();
-    const ms = this.#move(withTrade(table, this.#trade), frame.event, speed, quiet);
+    const ms = this.#move(this.#shown(), frame.event, speed, quiet);
+    this.#holdAgain();
     this.#redraw(true);
     return ms;
   }
@@ -215,10 +261,10 @@ export class GameScreen implements Screen {
   }
 
   #tapped(target: EventTarget | null): void {
+    if (performance.now() - this.#droppedAt < AFTER_DRAG_MS) return;
     const table = this.#table;
-    const id = this.#tiles.idOf(target);
-    if (table === null || id === null || this.#cast === null) return;
-    const key = [...this.#cast.ids].find(([, i]) => i === id)?.[0];
+    const key = this.#keyOf(this.#tiles.idOf(target));
+    if (table === null || key === null) return;
     const mine = table.hand.find((t) => t === key);
     if (mine === undefined) return;
     const legal = this.#latest && table.legal.some((a) => a.type === "play" && a.tile === mine);
@@ -231,14 +277,36 @@ export class GameScreen implements Screen {
     if (table.phase === "play") this.#sounds.play("invalid");
   }
 
+  /** The key of the tile drawn by element `id`, or null for none. */
+  #keyOf(id: number | null): string | null {
+    if (id === null || this.#cast === null) return null;
+    return [...this.#cast.ids].find(([, i]) => i === id)?.[0] ?? null;
+  }
+
+  /** The tiles slide to the table as drawn now, with no sound: a drag or a trade being chosen moved them. */
+  #slide(): void {
+    if (this.#cast === null) return;
+    const next = transition(this.#cast, this.#shown(), this.#geo);
+    this.#cast = next.cast;
+    this.#tiles.run(next.steps, this.#speed, reducedMotion(), []);
+  }
+
   /** A new frame keeps the trade being chosen only while it still offers that trade. */
   #keepTrade(table: Table): void {
     if (this.#trade !== null && withTrade(table, this.#trade) === table) this.#chooseTrade(null);
-    // While you may trade, a press on a tile is the start of a swipe, not of a scroll or zoom.
-    this.#root.classList.toggle(
-      "trading",
-      table.legal.some((a) => a.type === "swap"),
-    );
+  }
+
+  /** A new frame keeps the order you chose only for its hand, and one chosen in the bidding only until trump. */
+  #keepArranged(table: Table): void {
+    const kept = this.#arranged;
+    if (kept === null) return;
+    if (kept.handNo !== table.handNo || kept.trumped !== (table.contract !== null)) this.#arranged = null;
+  }
+
+  /** The table as drawn: the frame, with the trade being chosen and your tiles in the order you chose. */
+  #shown(): Table {
+    if (this.#table === null) throw new Error("no table showing");
+    return withArranged(withTrade(this.#table, this.#trade), this.#arranged?.order ?? null);
   }
 
   #chooseTrade(tile: Tile | null): void {
@@ -248,17 +316,88 @@ export class GameScreen implements Screen {
 
   #pressed(e: PointerEvent): void {
     const id = this.#tiles.idOf(e.target);
-    this.#press = id === null ? null : { id, x: e.clientX, y: e.clientY };
+    this.#press = id === null ? null : { id, x: e.clientX, y: e.clientY, claim: "tap" };
+  }
+
+  /** A press on a tile moving: once it goes sideways on one of your tiles, that tile is dragged along the hand. */
+  #movedPress(e: PointerEvent): void {
+    const press = this.#press;
+    if (press === null) return;
+    if (press.claim === "tap") {
+      press.claim = claimTilePress(e.clientX - press.x, e.clientY - press.y);
+      if (press.claim === "drag") this.#drag = this.#startDrag(press);
+    }
+    if (this.#drag !== null) this.#dragTo(this.#drag, e.clientX);
+  }
+
+  /** The drag of the tile pressed, or null when it is not one of your tiles face up. */
+  #startDrag(press: Press): Drag | null {
+    if (this.#table === null) return null;
+    const table = this.#shown();
+    const key = this.#keyOf(press.id);
+    const tile = table.hand.find((t) => t === key);
+    if (tile === undefined) return null;
+    this.#unmark();
+    const order = yourOrder(table);
+    const from = tileInRow(atPlace(this.#geo.rows, 0), order.indexOf(tile), order.length);
+    return { id: press.id, tile, fromX: from.x, pressX: press.x, at: null };
+  }
+
+  /**
+   * The dragged tile follows the finger along the row; when it passes nearer another place in the hand it takes that
+   * place, and the tiles between slide over.
+   */
+  #dragTo(drag: Drag, clientX: number): void {
+    if (this.#table === null || this.#cast === null) return;
+    const x = drag.fromX + clientX - drag.pressX;
+    const order = yourOrder(this.#shown());
+    const to = nearestPlace(atPlace(this.#geo.rows, 0), order.length, x);
+    if (order.indexOf(drag.tile) !== to) {
+      const table = this.#table;
+      this.#arranged = { order: moved(order, drag.tile, to), handNo: table.handNo, trumped: table.contract !== null };
+      this.#slide();
+    }
+    const pose = this.#cast.poses[drag.id];
+    if (pose === undefined) return;
+    drag.at = { ...placeOf(pose), x, y: pose.y - LIFT_PX };
+    this.#tiles.hold(drag.id, drag.at);
+  }
+
+  /** After the tiles move to a new frame, the tile being dragged goes back under the finger, if it is still yours. */
+  #holdAgain(): void {
+    const drag = this.#drag;
+    if (drag === null) return;
+    if (this.#table === null || !this.#shown().hand.includes(drag.tile)) {
+      this.#drag = null;
+      return;
+    }
+    if (drag.at !== null) this.#tiles.hold(drag.id, drag.at);
+  }
+
+  /** Lets go of the tile being dragged: it settles into its place. */
+  #dropDrag(): void {
+    const drag = this.#drag;
+    this.#drag = null;
+    if (drag === null) return;
+    this.#droppedAt = performance.now();
+    const pose = this.#cast?.poses[drag.id];
+    if (pose !== undefined && drag.at !== null) this.#tiles.drop(drag.id, drag.at, pose);
+  }
+
+  /** The browser took the press away (a system gesture): a drag ends where it is. */
+  #cancelled(): void {
+    this.#press = null;
+    this.#dropDrag();
   }
 
   /** The key of the tile a press ending here swiped up, or null when it was no swipe up on a tile. */
   #swipedUp(e: PointerEvent): string | null {
     const press = this.#press;
     this.#press = null;
-    if (press === null || this.#cast === null) return null;
+    if (press === null || press.claim === "drag") return null;
     const up = press.y - e.clientY;
     if (up < SWIPE_PX || up < Math.abs(e.clientX - press.x)) return null;
-    return [...this.#cast.ids].find(([, i]) => i === press.id)?.[0] ?? null;
+    return this.#keyOf(press.id);
   }
 
   /**
@@ -266,6 +405,11 @@ export class GameScreen implements Screen {
    * swiping the widow's tile back takes the trade back.
    */
   #released(e: PointerEvent): void {
+    if (this.#drag !== null) {
+      this.#press = null;
+      this.#dropDrag();
+      return;
+    }
     const key = this.#swipedUp(e);
     const table = this.#table;
     if (key === null || table === null || this.#cast === null || !this.#latest) return;
@@ -273,9 +417,7 @@ export class GameScreen implements Screen {
     if (tile === undefined) return;
     this.#sounds.play("click");
     this.#chooseTrade(tile);
-    const next = transition(this.#cast, withTrade(table, tile), this.#geo);
-    this.#cast = next.cast;
-    this.#tiles.run(next.steps, this.#speed, reducedMotion(), []);
+    this.#slide();
   }
 
   /**
@@ -340,8 +482,9 @@ export class GameScreen implements Screen {
     this.#geo = layout(reading.w, reading.h, reading.insets, boardOf(this.#game));
     this.#place();
     if (this.#table !== null && this.#cast !== null) {
-      this.#cast = cast(withTrade(this.#table, this.#trade), this.#geo);
+      this.#cast = cast(this.#shown(), this.#geo);
       this.#tiles.place(this.#cast);
+      this.#holdAgain();
     }
     this.#redraw();
   }

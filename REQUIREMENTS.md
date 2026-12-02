@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (53)
+## Active (54)
 
 ### Ai
 
@@ -39,6 +39,11 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-018** TN51 and Moon rules decisions are the agent's call (Josh doesn't know these games); use the recommended answers in docs/PLAN-TN51-MOON.md and build them, TN51 first _(clarified 2026-11-29)_
   > "I don't know anything about Texas Moon or Tennessee 51 so you just handle it"
+
+### General
+
+- **R-054** Once trump is called the hand sorts itself: trumps first, highest to lowest, then each other suit together with its double leading. The player can also drag a tile sideways to move it in the hand; the others slide over, a tap still plays and a swipe up still trades. A drag after trump is called keeps that order until the next hand. Played tiles still leave their spot empty. _(clarified 2026-12-02)_
+  > "Build one and two and then I want to test it myself"
 
 ### Handoff
 

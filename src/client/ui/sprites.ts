@@ -8,7 +8,7 @@ import type { Seat } from "../../engine/seats.ts";
 import { atSeat, seatAt, seatsOf } from "../../engine/seats.ts";
 import { GAMES } from "../../engine/games.ts";
 import type { Tile } from "../../engine/tiles.ts";
-import { byHighFirst } from "../../engine/tiles.ts";
+import { handOrder } from "./hand-order.ts";
 import { historySlots } from "./history.ts";
 import type { Geometry, Place, Point, Row } from "./layout/frame.ts";
 import { atPlace, cellAt, tileInRow } from "./layout/frame.ts";
@@ -89,15 +89,20 @@ function laidDown(table: Table, seat: Seat): boolean {
 }
 
 /**
- * Your hand, each tile in the place it was dealt to (the deal is sorted, and your hand plus the tiles you have played
- * this hand is the deal), so a tile never moves when another is played.
+ * The tiles you were dealt this hand (your hand plus the tiles you have played), in the order they lie in
+ * (hand-order.ts): sorted, or as you arranged them.
  */
+export function yourOrder(table: Table): Tile[] {
+  const played = [...table.tricks.flatMap((t) => t.plays), ...table.trick].filter((p) => p.seat === table.seat);
+  return handOrder([...table.hand, ...played.map((p) => p.tile)], table.contract, table.arranged ?? null);
+}
+
+/** Your hand, each tile in its place in your order, so a tile never moves when another is played. */
 function yourHand(table: Table, geo: Geometry): Sprite[] {
   const row = atPlace(geo.rows, 0);
   const me = table.seat;
   if (table.hand.length === 0) return faceDown(me, row, atSeat(table.handCounts, me));
-  const played = [...table.tricks.flatMap((t) => t.plays), ...table.trick].filter((p) => p.seat === me);
-  const dealt = [...table.hand, ...played.map((p) => p.tile)].sort(byHighFirst);
+  const dealt = yourOrder(table);
   const playable = new Set(table.legal.flatMap((a) => (a.type === "play" ? [a.tile] : [])));
   const glow = laidDown(table, me);
   return dealt.flatMap((tile, i) =>

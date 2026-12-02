@@ -1,0 +1,40 @@
+// A single-player Texas 42 game on a 390x844 phone, and stepping its scripted player to a moment: what the one-phone
+// tests share.
+
+import assert from "node:assert/strict";
+import type { Page } from "playwright";
+import type { Phone } from "./phone.ts";
+import { openPhone, tapOnHome } from "./phone.ts";
+import { Player } from "./player.ts";
+import type { Rig } from "./rig.ts";
+
+/** How many steps the player gets to reach a moment: a few hands, so the auction can go its way. */
+const STEPS = 400;
+
+/**
+ * Opens a phone on the rig's server (added to `phones`, for screenshots on failure), runs `prepare` on the page if
+ * given, then starts a new single-player game and returns its player.
+ */
+export async function soloGame(rig: Rig, phones: Phone[], prepare?: (page: Page) => Promise<void>): Promise<Player> {
+  const phone = await openPhone(rig.browser, "390x844", {
+    width: 390,
+    height: 844,
+  });
+  phones.push(phone);
+  const page = phone.page;
+  await page.goto(rig.server.url);
+  if (prepare !== undefined) await prepare(page);
+  await tapOnHome(page.getByRole("button", { name: "New Game" }));
+  await tapOnHome(page.locator(".sheet button", { hasText: "Start" }));
+  return new Player(phone);
+}
+
+/** Steps the player until `reached` holds before its next step; fails if it never does. */
+export async function playUntil(player: Player, what: string, reached: () => Promise<boolean>): Promise<void> {
+  for (let step = 0; step < STEPS; step++) {
+    if (await reached()) return;
+    await player.step();
+    assert.deepEqual(player.phone.pageErrors, [], "page errors");
+  }
+  assert.fail(`never reached ${what}`);
+}

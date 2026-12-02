@@ -1,0 +1,77 @@
+// The order your tiles lie in (R-054). Until trump is named they lie highest first. Once it is named they sort
+// themselves the way a player holds them: trumps first, highest to lowest, then each other suit together, its double
+// leading. A tile dragged sideways goes where it was dropped and the others slide over; the order the player chose
+// holds until the game screen lets it go (a new hand, or trump named after a drag in the bidding).
+//
+// The order covers the tiles you were dealt this hand, the played ones too: a played tile's place stays empty, so a
+// tile never moves when another is played.
+
+import type { Contract, Suit } from "../../engine/core/contract.ts";
+import { ledSuit, rankIn } from "../../engine/core/contract.ts";
+import type { Tile } from "../../engine/tiles.ts";
+import { byHighFirst } from "../../engine/tiles.ts";
+import type { Row } from "./layout/frame.ts";
+import { tileInRow } from "./layout/frame.ts";
+
+/** A press on your tile that moves this far, more across than up or down, is a drag (a tap moves less). */
+export const DRAG_PX = 10;
+
+/** How high a dragged tile is lifted above its row, so it shows it is picked up. */
+export const LIFT_PX = 8;
+
+/** Where a suit sorts: trump first, then doubles when they are a suit of their own (Nello), then pips high to low. */
+function suitPlace(suit: Suit): number {
+  if (suit === "trump") return 0;
+  if (suit === "doubles") return 1;
+  return 10 - suit;
+}
+
+/** The order tiles sort in when nothing was chosen: by suit under a contract, else highest first. */
+export function sortedHand(tiles: readonly Tile[], contract: Contract | null): Tile[] {
+  if (contract === null) return [...tiles].sort(byHighFirst);
+  const key = (t: Tile): { place: number; rank: number } => {
+    const suit = ledSuit(t, contract);
+    return { place: suitPlace(suit), rank: rankIn(t, suit, contract) };
+  };
+  return [...tiles].sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    return ka.place - kb.place || kb.rank - ka.rank || byHighFirst(a, b);
+  });
+}
+
+/**
+ * The order `dealt` lies in: the order chosen, for the tiles it holds, with any tile it lacks (Texas Moon's widow
+ * traded in) at its place in the sorted order.
+ */
+export function handOrder(dealt: readonly Tile[], contract: Contract | null, chosen: readonly Tile[] | null): Tile[] {
+  const sorted = sortedHand(dealt, contract);
+  if (chosen === null) return sorted;
+  const order = chosen.filter((t) => dealt.includes(t));
+  sorted.forEach((t, i) => {
+    if (!order.includes(t)) order.splice(Math.min(i, order.length), 0, t);
+  });
+  return order;
+}
+
+/** The order with `tile` taken out and put back at index `to`. */
+export function moved(order: readonly Tile[], tile: Tile, to: number): Tile[] {
+  const rest = order.filter((t) => t !== tile);
+  rest.splice(Math.max(0, Math.min(to, rest.length)), 0, tile);
+  return rest;
+}
+
+/** The place in a row of `n` whose centre is nearest `x`. */
+export function nearestPlace(row: Row, n: number, x: number): number {
+  let best = 0;
+  for (let i = 1; i < n; i += 1) {
+    if (Math.abs(tileInRow(row, i, n).x - x) < Math.abs(tileInRow(row, best, n).x - x)) best = i;
+  }
+  return best;
+}
+
+/** What a press on your tile has become so far: still a tap, a sideways drag, or something else (a swipe up). */
+export function claimTilePress(dx: number, dy: number): "tap" | "drag" | "other" {
+  if (Math.abs(dx) < DRAG_PX && Math.abs(dy) < DRAG_PX) return "tap";
+  return Math.abs(dx) > Math.abs(dy) ? "drag" : "other";
+}

@@ -313,6 +313,13 @@ feedback:
   date: 2026-12-02 10:47
   said: A few issues. Slant of tally's looks too drastic on phone. We have clipping o the left right and
     bottom of the team objects
+- id: F-078
+  date: 2026-12-02 11:20
+  said: The next thing I wanna work on is some way to re-organize the dominoes. I'm not sure how we should
+    do this so you can make some suggestions on what will be the best user experience
+- id: F-079
+  date: 2026-12-02 11:22
+  said: Build one and two and then I want to test it myself
 requirements:
 - id: R-001
   status: active
@@ -1095,3 +1102,22 @@ requirements:
     text: 'After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in
       by hand become shared colour definitions, and pieces built separately in each place (score boxes,
       seat tags, buttons'' styles and the like) become shared components'
+- id: R-054
+  status: active
+  area: general
+  text: 'Once trump is called the hand sorts itself: trumps first, highest to lowest, then each other
+    suit together with its double leading. The player can also drag a tile sideways to move it in the
+    hand; the others slide over, a tap still plays and a swipe up still trades. A drag after trump is
+    called keeps that order until the next hand. Played tiles still leave their spot empty.'
+  history:
+  - date: 2026-12-02 11:20
+    change: added
+    feedback: F-078
+    text: The player can re-organize the dominoes in their hand (how is still to be decided).
+  - date: 2026-12-02 11:22
+    change: clarified
+    feedback: F-079
+    text: 'Once trump is called the hand sorts itself: trumps first, highest to lowest, then each other
+      suit together with its double leading. The player can also drag a tile sideways to move it in the
+      hand; the others slide over, a tap still plays and a swipe up still trades. A drag after trump is
+      called keeps that order until the next hand. Played tiles still leave their spot empty.'

@@ -324,6 +324,29 @@ export class TileLayer {
     this.#booked = [];
   }
 
+  /**
+   * Holds element `id` under a finger dragging it (R-054): drawn at `at` above every other tile, flat, with anything
+   * that was moving it stopped. A run that starts while it is held moves it too, so hold it again after one.
+   */
+  hold(id: number, at: Place): void {
+    const tile = this.#tile(id);
+    this.#stop(tile);
+    tile.el.classList.toggle("rest", true);
+    tile.el.style.zIndex = String(this.#tiles.length * 3);
+    tile.el.style.transform = restTransform(at);
+  }
+
+  /** Lets go of the element held at `from`: it settles into `pose`, its place in the row. */
+  drop(id: number, from: Place, pose: Pose): void {
+    const tile = this.#tile(id);
+    const keys: Key[] = [
+      { at: 0, place: from, ease: EMPHASIZED },
+      { at: SETTLE_MS, place: placeOf(pose), ease: null },
+    ];
+    this.#stop(tile);
+    this.#start(tile, { keys, face: null, swap: null, total: SETTLE_MS }, 1, pose);
+  }
+
   /** Marks one element as the hint (the menu's Hint), or none with null. */
   mark(id: number | null): void {
     this.#tiles.forEach((tile, i) => tile.el.classList.toggle("hint", i === id));
