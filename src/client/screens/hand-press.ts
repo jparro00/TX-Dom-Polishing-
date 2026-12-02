@@ -1,6 +1,7 @@
 // What a press on a tile becomes. Held still on one of your tiles it lifts the tile off the table and turns it end for
 // end there and then; the raised tile may be moved along the hand, and letting go sets it down (R-055). Moved sideways
-// first, it drags the tile along your hand and the others slide over, and turns nothing (R-054). Swiped up, the game screen may make it a trade for Texas Moon's widow. Let
+// first, it drags the tile along your hand and the others slide over to the shuffle sound (R-056), and turns nothing
+// (R-054). Swiped up, the game screen may make it a trade for Texas Moon's widow. Let
 // go without any of these, it is a tap, which the game screen's click handles.
 
 import type { Tile } from "../../engine/tiles.ts";
@@ -41,6 +42,8 @@ export interface PressHost {
   slide(): void;
   /** Takes the hint's mark off. */
   unmark(): void;
+  /** Plays the sound of tiles sliding out of the way of a dragged tile (R-056). */
+  shuffled(): void;
 }
 
 /** A press on a tile: its element, where it started, and what it has become so far. */
@@ -228,7 +231,7 @@ export class HandPress {
 
   /**
    * The dragged tile follows the finger along the row; when it passes nearer another place in the hand it takes that
-   * place, and the tiles between slide over.
+   * place, and the tiles between slide over to the shuffle sound.
    */
   #dragTo(drag: Drag, clientX: number): void {
     const table = this.#host.shown();
@@ -239,6 +242,7 @@ export class HandPress {
     if (order.indexOf(drag.tile) !== to) {
       this.#host.arrange({ order: moved(order, drag.tile, to) });
       this.#host.slide();
+      this.#host.shuffled();
     }
     const pose = this.#host.cast()?.poses[drag.id];
     if (pose === undefined) return;

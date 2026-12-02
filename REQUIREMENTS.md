@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (55)
+## Active (56)
 
 ### Ai
 
@@ -97,6 +97,11 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 - **R-028** Ending a game in the middle leaves no stray bot processes, including a hosted multiplayer game when the last person leaves
   > "Confirm ending games in the middle doesn't leave stray bot processes. Including if I host a multiplayer game and I'm the last person to leave."
 
+### Sound
+
+- **R-056** When you drag one of your tiles along the hand and another tile slides out of its way, the shuffle sound plays.
+  > "When moving a domino and a domino moves out of the way play the Shuffle."
+
 ### Testing
 
 - **R-041** The browser end-to-end tests (online games on two phones, Texas 42 screens at each size) live in the repo under test/e2e and run with npm run e2e
@@ -117,8 +122,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "Yes mark it down as needing fixing"
 - **R-011** The hand-end pop-up uses John's round-end layout, with our text size
   > "Use his round end pop up layout, but use our text size"
-- **R-012** Sounds are timed exactly: each animation move carries its sound cue (start, landing, and the trick's pour as its first tile lands in the trick history, R-037), scheduled on the Web Audio clock for the moment the tile lands, each sound started at its first audible sample, re-checked if the animation is cancelled or skipped; sounds preloaded and decoded through Web Audio, unlocked on the first tap; no audio library _(clarified 2026-11-30)_
-  > "the pour dominoes sound effect that happens when the dominoes go to their log area is way off (like maybe 400-500 ms late)."
+- **R-012** Sounds are timed exactly: each animation move carries its sound cue (start, landing, and each trick tile's clack as it drops into its cell in the trick history, R-037), scheduled on the Web Audio clock for the moment the tile lands, each sound started at its first audible sample, re-checked if the animation is cancelled or skipped; sounds preloaded and decoded through Web Audio, unlocked on the first tap; no audio library _(clarified 2026-12-02)_
+  > "replace the trick taken with these tile sounds that lineup with Nguyen the dominoes come down individually into each of their correct spaces. Make sure you use the proper sound framework."
 - **R-013** Menu, BONES and every pop-up like them close on a tap or click outside, through one shared object model for such layers, not one-off handlers
   > "Menu and bones pop ups (and any like them) need close on click outside (this needs a proper object model and not just one offs"
 - **R-014** Changing screen orientation always lays the table out fully for the new shape; fixed by correct design, not patches
@@ -155,8 +160,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "desktop bones is too big. also too big on horizontal (porbably needs to just be 75% its current size)"
 - **R-036** A declared Nel-O doesn't show a Choose trump screen with a lone Nel-O button; it goes straight to the doubles question
   > "playing nel-o has an initial screen that says "choose trump" with a button that says Nel-O. clicking that takes me to the doubles question. the choose trump and nelo button make no sense"
-- **R-037** The pour sound plays when the dominoes land in the trick history, not 400-500 ms late
-  > "the pour dominoes sound effect that happens when the dominoes go to their log area is way off (like maybe 400-500 ms late)."
+- **R-037** When a trick goes to the trick history, each of its tiles plays a landing clack (the two clacks taking turns) at the moment it drops into its own cell, instead of the one trick-collected sound. _(changed 2026-12-02)_
+  > "replace the trick taken with these tile sounds that lineup with Nguyen the dominoes come down individually into each of their correct spaces. Make sure you use the proper sound framework."
 - **R-044** Refreshing the site must not stutter or block buttons while the home starburst plays, on desktop as well as phone; Josh sees the stutter on desktop, phone seems fine. _(clarified 2026-12-01)_
   > "it actually seems fine on phone, it's desktop that is stuttering"
 - **R-045** The Nel-O button on the bid card is never blocked while a Nello may be bid: with the slider under the high bid it bids Nello at the lowest legal level.

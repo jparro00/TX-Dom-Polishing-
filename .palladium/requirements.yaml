@@ -333,6 +333,13 @@ feedback:
   date: 2026-12-02 13:21
   said: make the spin happen before I release instead.  allow me to change the position of the domino
     once it is raised, just don't let me spin if I start by moving it
+- id: F-083
+  date: 2026-12-02 16:35
+  said: When moving a domino and a domino moves out of the way play the Shuffle.
+- id: F-084
+  date: 2026-12-02 16:35
+  said: replace the trick taken with these tile sounds that lineup with Nguyen the dominoes come down
+    individually into each of their correct spaces.  Make sure you use the proper sound framework.
 requirements:
 - id: R-001
   status: active
@@ -463,11 +470,11 @@ requirements:
 - id: R-012
   status: active
   area: ui
-  text: 'Sounds are timed exactly: each animation move carries its sound cue (start, landing, and the
-    trick''s pour as its first tile lands in the trick history, R-037), scheduled on the Web Audio clock
-    for the moment the tile lands, each sound started at its first audible sample, re-checked if the animation
-    is cancelled or skipped; sounds preloaded and decoded through Web Audio, unlocked on the first tap;
-    no audio library'
+  text: 'Sounds are timed exactly: each animation move carries its sound cue (start, landing, and each
+    trick tile''s clack as it drops into its cell in the trick history, R-037), scheduled on the Web Audio
+    clock for the moment the tile lands, each sound started at its first audible sample, re-checked if
+    the animation is cancelled or skipped; sounds preloaded and decoded through Web Audio, unlocked on
+    the first tap; no audio library'
   history:
   - date: 2026-11-29 12:04
     change: added
@@ -489,6 +496,14 @@ requirements:
       for the moment the tile lands, each sound started at its first audible sample, re-checked if the
       animation is cancelled or skipped; sounds preloaded and decoded through Web Audio, unlocked on the
       first tap; no audio library'
+  - date: 2026-12-02 16:35
+    change: clarified
+    feedback: F-084
+    text: 'Sounds are timed exactly: each animation move carries its sound cue (start, landing, and each
+      trick tile''s clack as it drops into its cell in the trick history, R-037), scheduled on the Web
+      Audio clock for the moment the tile lands, each sound started at its first audible sample, re-checked
+      if the animation is cancelled or skipped; sounds preloaded and decoded through Web Audio, unlocked
+      on the first tap; no audio library'
 - id: R-013
   status: active
   area: ui
@@ -787,12 +802,18 @@ requirements:
 - id: R-037
   status: active
   area: ui
-  text: The pour sound plays when the dominoes land in the trick history, not 400-500 ms late
+  text: When a trick goes to the trick history, each of its tiles plays a landing clack (the two clacks
+    taking turns) at the moment it drops into its own cell, instead of the one trick-collected sound.
   history:
   - date: 2026-11-30 17:52
     change: added
     feedback: F-045
     text: The pour sound plays when the dominoes land in the trick history, not 400-500 ms late
+  - date: 2026-12-02 16:35
+    change: changed
+    feedback: F-084
+    text: When a trick goes to the trick history, each of its tiles plays a landing clack (the two clacks
+      taking turns) at the moment it drops into its own cell, instead of the one trick-collected sound.
 - id: R-038
   status: active
   area: rebuild
@@ -1164,3 +1185,14 @@ requirements:
       end over end (the other end on top) right away, while it is still held. Once raised it can be moved
       along the hand like a drag; letting go puts it back down. A press that starts by moving is a drag
       and never turns the tile.
+- id: R-056
+  status: active
+  area: sound
+  text: When you drag one of your tiles along the hand and another tile slides out of its way, the shuffle
+    sound plays.
+  history:
+  - date: 2026-12-02 16:35
+    change: added
+    feedback: F-083
+    text: When you drag one of your tiles along the hand and another tile slides out of its way, the shuffle
+      sound plays.

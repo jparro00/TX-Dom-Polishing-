@@ -23,7 +23,6 @@ import { MapStorage } from "./fakes.ts";
 
 const FILES: Record<SoundName, string> = {
   click: "click.mp3",
-  collect: "collect.mp3",
   invalid: "invalid.mp3",
   play1: "play1.mp3",
   play3: "play3.mp3",
@@ -63,7 +62,7 @@ test("the choice is kept under tx42.sound, and sound off books nothing", () => {
   assert.equal(out.loads.length, 1, "on: the files are wanted");
   sounds.on = false;
   assert.equal(storage.getItem("tx42.sound"), "off");
-  sounds.book("collect", 4);
+  sounds.book("win", 4);
   sounds.play("click");
   assert.equal(out.started.length, 0);
   const again = new Sounds(storage, FILES, new FakeOutput());
@@ -74,7 +73,7 @@ test("turning sound off stops every sound booked or playing", () => {
   const out = new FakeOutput();
   const sounds = new Sounds(new MapStorage(), FILES, out);
   sounds.book("landed", 4);
-  sounds.book("collect", 5);
+  sounds.book("win", 5);
   sounds.play("click");
   sounds.on = false;
   assert.deepEqual(
@@ -87,7 +86,7 @@ test("a sound that has ended is not stopped again; a cue taken back is stopped",
   const out = new FakeOutput();
   const sounds = new Sounds(new MapStorage(), FILES, out);
   sounds.book("shuffle", 4);
-  const cancel = sounds.book("collect", 5);
+  const cancel = sounds.book("win", 5);
   out.started[0]?.ended();
   cancel();
   assert.equal(out.started[1]?.stopped, true);
@@ -276,7 +275,7 @@ test("a file with a silent lead-in is heard from its first audible sample at its
   const { out, ctx } = webAudio();
   out.unlock();
   ctx.samples = leadIn(564);
-  out.start("collect.mp3", 1, 2.4, () => undefined);
+  out.start("shuffle.mp3", 1, 2.4, () => undefined);
   await tick();
   assert.deepEqual(
     ctx.sources.map((s) => [ms(s.startedAt), ms(s.offset)]),
@@ -364,8 +363,8 @@ test("without Web Audio, a file is played from its measured onset, 5 ms early (R
   const page = globalThis as { Audio?: unknown };
   page.Audio = FakeAudio;
   t.after(() => delete page.Audio);
-  const out = new ElementOut(new Map([["collect.mp3", 0.5637]]));
-  out.start("collect.mp3", 1, out.now() + 1, () => undefined);
+  const out = new ElementOut(new Map([["shuffle.mp3", 0.5637]]));
+  out.start("shuffle.mp3", 1, out.now() + 1, () => undefined);
   tick(994);
   assert.equal(madeAudio.length, 0, "not before its time less the pre-roll");
   tick(2);
@@ -374,7 +373,7 @@ test("without Web Audio, a file is played from its measured onset, 5 ms early (R
   assert.equal(audio.currentTime, 0, "its length isn't known yet");
   audio.loadMetadata();
   assert.equal(ms(audio.currentTime), 559, "sought once it is");
-  out.start("collect.mp3", 1, out.now(), () => undefined);
+  out.start("shuffle.mp3", 1, out.now(), () => undefined);
   audio.currentTime = 2;
   tick(1);
   assert.equal(ms(audio.currentTime), 559, "played again, the loaded element is sought at once");

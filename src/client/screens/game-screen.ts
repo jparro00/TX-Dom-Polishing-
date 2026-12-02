@@ -105,6 +105,7 @@ export class GameScreen implements Screen {
         arrange: (change) => this.#arrange(change),
         slide: () => this.#slide(),
         unmark: () => this.#unmark(),
+        shuffled: () => this.#sounds.play("shuffle"),
       },
       this.#tiles,
     );

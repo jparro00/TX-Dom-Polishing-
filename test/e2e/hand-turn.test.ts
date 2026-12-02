@@ -1,6 +1,6 @@
 // R-055: a long press on one of your tiles lifts it off the table and turns it end for end while still held; raised,
 // it can be moved along the hand, and letting go sets it down. It plays nothing, even on your turn. A press that moves
-// sideways first is a drag and turns nothing. Texas 42 single
+// sideways first is a drag and turns nothing; the tiles it passes slide aside to the shuffle sound (R-056). Texas 42 single
 // player on one phone, with the mouse (the page's pointer events are the same for a finger).
 
 import assert from "node:assert/strict";
@@ -11,6 +11,7 @@ import type { Phone, TileSpot } from "./phone.ts";
 import { settle, shotsOnFailure } from "./phone.ts";
 import { rigFor } from "./rig.ts";
 import { soloGame, untilFullTurn, yourTiles as hand } from "./solo.ts";
+import { noteSounds, takeSounds } from "./sounds.ts";
 
 const rig = rigFor([42, 0, 0, 1]);
 
@@ -41,7 +42,7 @@ async function longPress(page: Page, spot: TileSpot): Promise<void> {
   await page.waitForTimeout(700);
 }
 
-/** A press that moves sideways straight away is a drag: it turns nothing, however long it is held. */
+/** A press that moves sideways straight away is a drag: it turns nothing, however long it is held, and the tiles it passes slide aside to the shuffle sound (R-056). */
 async function checkDragTurnsNothing(page: Page): Promise<void> {
   const was = await turns(page);
   const [head] = await hand(page);
@@ -49,16 +50,18 @@ async function checkDragTurnsNothing(page: Page): Promise<void> {
   if (head === undefined || tail === undefined) throw new Error("no hand");
   await page.mouse.move(head.x, head.y);
   await page.mouse.down();
+  await takeSounds(page);
   await page.mouse.move(tail.x, head.y, { steps: 14 });
   await page.waitForTimeout(700);
   await page.mouse.up();
   await settle(page);
+  assert.ok((await takeSounds(page)).includes("sfx-shuffle"), "the tiles slid aside to the shuffle sound");
   assert.deepEqual(await turns(page), [...was.slice(1), was[0]], "the dragged tile moved to the end, unturned");
   assert.equal((await hand(page)).length, 7, "the drag played nothing");
 }
 
 async function checkTurn(phones: Phone[]): Promise<void> {
-  const player = await soloGame(rig(), phones);
+  const player = await soloGame(rig(), phones, noteSounds);
   const page = player.phone.page;
   await untilFullTurn(player);
 

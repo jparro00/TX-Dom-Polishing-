@@ -2,8 +2,8 @@
 // table books its cues there (ui/cues.ts), and a button or a refused tile plays at once. HTMLAudio lags 50-200 ms on
 // iPhones, so it is only the fallback where Web Audio is missing, started by a timer at the booked time. Sound is on
 // unless the player turned it off; the choice is kept, and turning it off stops everything booked. A file's silent
-// lead-in is skipped, so what is booked for a moment is heard at that moment (R-037: the pour's file is 0.56 s of
-// silence before its first clack).
+// lead-in is skipped, so what is booked for a moment is heard at that moment (R-012: the old pour's file had 0.56 s
+// of silence before its first clack).
 
 import type { KeyValue } from "../net/local-store.ts";
 import { readKey, writeKey } from "../net/local-store.ts";
