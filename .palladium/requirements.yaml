@@ -255,6 +255,11 @@ feedback:
   said: 'Why did the bot throw off ok turn two instead of bleeding the rest if the trumps? [I proposed
     a test position from his hand plus a tie-break: the bidder keeps leading trumps while the other team
     might still hold one] Yes'
+- id: F-064
+  date: 2026-12-01 23:43
+  said: My partner over bid my 84 with 3 marks. 1 it over bid me (it should have high confidence to over
+    bid me). 2 we only needed 2 points not 3. 3 and most importantly, as far as I can tell it didn't even
+    have a hand width playing and it gambled 33% chance to get me in the lead. Identify the issue
 requirements:
 - id: R-001
   status: active
@@ -905,3 +910,16 @@ requirements:
     text: 'Texas 42 bot: while the other team may still hold a trump, the bidder keeps leading trumps
       (bleeding them) rather than cashing an off or leading a side suit, unless another lead is clearly
       better; this hand is a test position'
+- id: R-050
+  status: active
+  area: ai
+  text: 'Texas 42 bot bidding: a bot overbids its partner''s bid only with high confidence; it never bids
+    more marks than the team needs to win the game; and it doesn''t gamble a mark bid on getting its partner
+    into the lead with a hand that can''t make it'
+  history:
+  - date: 2026-12-01 23:43
+    change: added
+    feedback: F-064
+    text: 'Texas 42 bot bidding: a bot overbids its partner''s bid only with high confidence; it never
+      bids more marks than the team needs to win the game; and it doesn''t gamble a mark bid on getting
+      its partner into the lead with a hand that can''t make it'
