@@ -264,6 +264,51 @@ feedback:
   date: 2026-12-01 23:56
   said: Well hold on. Before you go claiming it just over rated its odds, what on earth is this hand?  In
     what world does it win 84?
+- id: F-066
+  date: 2026-12-02 08:01
+  said: This screen needs some work. I want to be able to see all the dominoes in hands. Marks should
+    use the same red/blue makes instead of numbers. We need better information for who bid, and did my
+    team win/lose. Mock up some examples
+- id: F-067
+  date: 2026-12-02 08:09
+  said: You misunderstood me. I just don't want the pop-up to block the remaining dominoes in players's
+    hands that are sitting on the table.
+- id: F-068
+  date: 2026-12-02 08:24
+  said: I don't like "left/right". We don't know who those people are. We need a way to signal which team
+    bid. I want tallys right and left, with team name above (reuse the tally marks, but container doesn't
+    need tk be reused)
+- id: F-069
+  date: 2026-12-02 08:28
+  said: I want the tally marks to be the same size as the ones on screen above (I also willnwant them
+    a shared object so change to one changes the other. I want to see the term marks as well above that
+    section
+- id: F-070
+  date: 2026-12-02 08:30
+  said: I like 3. It I don't want team 1/2 in the same box. Give them as a header with different options
+    for how that looks
+- id: F-071
+  date: 2026-12-02 08:35
+  said: I like c. Now a few other changes to work on in the mock. I want the tally's to be shorter, fatter
+    and look better (maybe no rounded top/bottom). Team colors are not very visible against the blue.
+- id: F-072
+  date: 2026-12-02 08:35
+  said: Team colors need to be reusable (change it one place to change everywhere)
+- id: F-073
+  date: 2026-12-02 08:53
+  said: I like blue team 1 but  Ineed it to stand out more against the blue popup (I don't want the black
+    popup. expiriment with different marks.  these are a little too fat, and try some differences on the
+    tops (how do other games do it?)
+- id: F-074
+  date: 2026-12-02 08:57
+  said: give me variations of S2 with tilted marks.  but I don't want the light team color, I want the
+    team color to stand out more (translucent background around it for visibility?)
+- id: F-075
+  date: 2026-12-02 09:50
+  said: lets do T2 on D.  make sure team colors and tallys are reusable.
+- id: F-076
+  date: 2026-12-02 09:52
+  said: okay go ahead and note that we will need to handle the other one offs afterwards
 requirements:
 - id: R-001
   status: active
@@ -935,3 +980,115 @@ requirements:
       bids more marks than the team needs to win the game; it doesn''t gamble a mark bid on getting its
       partner into the lead with a hand that can''t make it; and a weak hand (such as 2-2, 6-5, 3-0, 2-0,
       4-3, 6-4, 0-0) is never rated as able to take every trick'
+- id: R-051
+  status: active
+  area: client
+  text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
+    your team won or lost, and under it one line names the team that bid in its colour with the bid and
+    how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name on a
+    tab in its colour joined to the top of its outlined box (header style C), each box a dark see-through
+    panel and the tabs and bid tag edged in white so the full team colours stand out on the blue card
+    (option D); the tally marks 3 px round-ended strokes leaning about 15 degrees, the fifth crossing
+    the other way (T2), drawn by one shared tally component the score bar uses too (a change to it changes
+    both); team colours from the one shared definition (R-052)
+  history:
+  - date: 2026-12-02 08:01
+    change: added
+    feedback: F-066
+    text: The hand-end card shows every seat's dominoes from the hand, the marks as the same red/blue
+      tally marks as the score bar instead of numbers, and says clearly who bid and whether your team
+      won or lost; mock up examples first
+  - date: 2026-12-02 08:09
+    change: clarified
+    feedback: F-067
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view (it doesn't
+      cover them), shows the marks as the same red/blue tally marks as the score bar instead of numbers,
+      and says clearly who bid and whether your team won or lost; mock up examples first
+  - date: 2026-12-02 08:24
+    change: clarified
+    feedback: F-068
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; shows each
+      team's marks as the score bar's red/blue tally marks, one team on the left and one on the right
+      with the team's name above (the tally marks reused, not the score box); signals which team bid (not
+      by seat words like left/right); and says whether your team won or lost; mock up examples first
+  - date: 2026-12-02 08:28
+    change: clarified
+    feedback: F-069
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; under a
+      'Marks' heading it shows each team's marks as tally marks, one team on the left and one on the right
+      with the team's name above, the same size as the score bar's and drawn by one shared tally component
+      (a change to it changes both); signals which team bid (not by seat words like left/right); and says
+      whether your team won or lost; mock up examples first
+  - date: 2026-12-02 08:30
+    change: clarified
+    feedback: F-070
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
+      your team won or lost, and under it one line names the team that bid in its colour with the bid
+      and how it went (layout 3); under a 'Marks' heading, each team's tally marks left and right, the
+      team's name as a header above its box (not inside it), the tallies the score bar's size and drawn
+      by one shared tally component (a change to it changes both); mock up examples first
+  - date: 2026-12-02 08:35
+    change: clarified
+    feedback: F-071
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
+      your team won or lost, and under it one line names the team that bid in its colour with the bid
+      and how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name
+      on a tab in its colour joined to the top of its outlined box (header style C); the tally marks shorter
+      and thicker with square ends, drawn by one shared tally component the score bar uses too (a change
+      to it changes both); the team colours stand out on the card; mock up examples first
+  - date: 2026-12-02 08:53
+    change: clarified
+    feedback: F-073
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
+      your team won or lost, and under it one line names the team that bid in its colour with the bid
+      and how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name
+      on a tab in its colour joined to the top of its outlined box (header style C); the card stays blue,
+      and Team 1's blue stands out clearly against it; the tally marks drawn by one shared tally component
+      the score bar uses too (a change to it changes both), their look to be settled from mock-ups of
+      stroke thickness and stroke ends; mock up examples first
+  - date: 2026-12-02 08:57
+    change: clarified
+    feedback: F-074
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
+      your team won or lost, and under it one line names the team that bid in its colour with the bid
+      and how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name
+      on a tab in its colour joined to the top of its outlined box (header style C); the card stays blue;
+      the team colours are the full team colours (not a lighter blue), made to stand out on the card by
+      what is behind them; the tally marks thin round-ended strokes, tilted (look settled from mock-ups),
+      drawn by one shared tally component the score bar uses too (a change to it changes both); mock up
+      examples first
+  - date: 2026-12-02 09:50
+    change: clarified
+    feedback: F-075
+    text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
+      your team won or lost, and under it one line names the team that bid in its colour with the bid
+      and how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name
+      on a tab in its colour joined to the top of its outlined box (header style C), each box a dark see-through
+      panel and the tabs and bid tag edged in white so the full team colours stand out on the blue card
+      (option D); the tally marks 3 px round-ended strokes leaning about 15 degrees, the fifth crossing
+      the other way (T2), drawn by one shared tally component the score bar uses too (a change to it changes
+      both); team colours from the one shared definition (R-052)
+- id: R-052
+  status: active
+  area: client
+  text: Each team's colour is defined in one place and every part of the UI that shows a team's colour
+    uses it, so changing it there changes it everywhere
+  history:
+  - date: 2026-12-02 08:35
+    change: added
+    feedback: F-072
+    text: Each team's colour is defined in one place and every part of the UI that shows a team's colour
+      uses it, so changing it there changes it everywhere
+- id: R-053
+  status: active
+  area: client
+  text: 'After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in by
+    hand become shared colour definitions, and pieces built separately in each place (score boxes, seat
+    tags, buttons'' styles and the like) become shared components'
+  history:
+  - date: 2026-12-02 09:52
+    change: added
+    feedback: F-076
+    text: 'After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in
+      by hand become shared colour definitions, and pieces built separately in each place (score boxes,
+      seat tags, buttons'' styles and the like) become shared components'

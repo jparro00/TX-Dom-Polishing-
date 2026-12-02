@@ -348,7 +348,7 @@ export class GameScreen implements Screen {
 
   #place(): void {
     this.#hud.place(this.#geo);
-    this.#panel.place(this.#geo);
+    this.#panel.place(this.#geo, boardOf(this.#game).tricks);
     this.#bones.place(this.#geo);
     this.#menu.place(this.#geo);
   }

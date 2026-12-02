@@ -6,7 +6,7 @@
 // played into a cutout covers the bid there until its trick is taken.
 
 import type { BidLabel, Hud, Mark, Score, Tag } from "../ui/hud.ts";
-import { tally } from "../ui/hud.ts";
+import { tally } from "../ui/tally.ts";
 import type { Strip } from "../ui/history.ts";
 import type { Geometry, TagSpot } from "../ui/layout/frame.ts";
 import { atPlace, TAG_H } from "../ui/layout/frame.ts";

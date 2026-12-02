@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (50)
+## Active (53)
 
 ### Ai
 
@@ -25,6 +25,15 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-042** Competent, efficient, strong bots in every game, not just fixes for the symptoms: bidding that weighs what each bid means (32 can't lose a ten count; 33 is about as easy as 32), 84 (a straight off versus the double to the off), Nello regular and doubles-catch-doubles; defence against each bid (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch partner; save an off so it looks like partner could hold it); walkers (when a domino becomes a walker, making walkers by pulling a suit or waiting); tracking who played what to read hands and decide from what is left; no partner conventions: bots keep information hidden from the other team as long as possible (e.g. holding a blank-one keeps the other side guessing about ones instead of letting them throw off the double-one). Claude designs the approach. Tuned in tx-dom first, then brought to the fork _(clarified 2026-12-01)_
   > "No real partner conventions. It's more about changing the information that can be read about the game. For example, if somebody bids 84 their whole hand is basically set out there's nothing to do but ..."
+
+### Client
+
+- **R-051** The hand-end card leaves the dominoes still in players' hands on the table in view; says whether your team won or lost, and under it one line names the team that bid in its colour with the bid and how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name on a tab in its colour joined to the top of its outlined box (header style C), each box a dark see-through panel and the tabs and bid tag edged in white so the full team colours stand out on the blue card (option D); the tally marks 3 px round-ended strokes leaning about 15 degrees, the fifth crossing the other way (T2), drawn by one shared tally component the score bar uses too (a change to it changes both); team colours from the one shared definition (R-052) _(clarified 2026-12-02)_
+  > "lets do T2 on D. make sure team colors and tallys are reusable."
+- **R-052** Each team's colour is defined in one place and every part of the UI that shows a team's colour uses it, so changing it there changes it everywhere
+  > "Team colors need to be reusable (change it one place to change everywhere)"
+- **R-053** After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in by hand become shared colour definitions, and pieces built separately in each place (score boxes, seat tags, buttons' styles and the like) become shared components
+  > "okay go ahead and note that we will need to handle the other one offs afterwards"
 
 ### Engine
 

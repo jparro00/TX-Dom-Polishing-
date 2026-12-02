@@ -19,7 +19,7 @@ import type { GameState } from "../../../src/engine/t42/state.ts";
 import type { Action } from "../../../src/engine/games.ts";
 import { view } from "../../../src/engine/t42/view.ts";
 import type { RoomInfo, SeatInfo } from "../../../src/protocol/messages.ts";
-import type { BidMenu, BidStep, ContractMenu, Panel } from "../../../src/client/ui/panels.ts";
+import type { BidMenu, BidStep, ContractMenu, Panel, TeamEnd } from "../../../src/client/ui/panels.ts";
 import {
   bidMenu,
   contractMove,
@@ -34,6 +34,7 @@ import {
   pinnedFrom,
   stepOf,
 } from "../../../src/client/ui/panels.ts";
+import { bidText } from "../../../src/client/ui/hud.ts";
 import type { PartnershipTable as Table } from "../../../src/client/ui/table.ts";
 import { fromView } from "../../../src/client/ui/table.ts";
 import { randomGame } from "./games.ts";
@@ -119,14 +120,14 @@ test("every view of real games: a panel offers exactly the seat's moves, apart f
       table.legal.some((a) => a.type === "layDown"),
     );
   }
-  for (const kind of ["bid", "contract", "nelloOnly", "call", "handEnd", "gameEnd"])
+  for (const kind of ["bid", "contract", "nelloOnly", "call", "teamEnd", "gameEnd"])
     assert.ok(seen.has(kind), `never ${kind}`);
 });
 
 test("an earlier frame offers no move, but still shows how a hand or game ended", () => {
   for (const table of tables()) {
     const panel = panelOf(table, null, false);
-    if (table.phase === "handOver") assert.equal(panel?.kind, "handEnd");
+    if (table.phase === "handOver") assert.equal(panel?.kind, "teamEnd");
     else if (table.phase === "gameOver") assert.equal(panel?.kind, "gameEnd");
     else assert.equal(panel, null);
   }
@@ -134,37 +135,44 @@ test("an earlier frame offers no move, but still shows how a hand or game ended"
 
 test("a hand's and a game's end read the right way round for each team", () => {
   let thrown = 0;
+  const outcomes = new Set<string>();
   for (const table of tables()) {
     const panel = panelOf(table, null, true);
     if (panel?.kind === "gameEnd") assert.equal(panel.won, table.winner === teamOf(table.seat));
-    if (panel?.kind !== "handEnd") continue;
-    // John's round-end layout (R-011): Team 1 then Team 2, each with its points this hand and its marks.
+    if (panel?.kind !== "teamEnd") continue;
+    const { end } = panel;
+    // R-051: each team's marks in the game, Team 1's first.
     assert.deepEqual(
-      panel.end.sides.map((t) => t.name),
-      ["Team 1", "Team 2"],
-    );
-    assert.equal(panel.end.totals, "Marks");
-    assert.deepEqual(
-      panel.end.sides.map((t) => t.total),
-      [...table.marks],
+      end.teams.map((t) => [t.team, t.name, t.marks]),
+      [
+        [0, "Team 1", table.marks[0]],
+        [1, "Team 2", table.marks[1]],
+      ],
     );
     if (table.result === null) {
       thrown += 1;
-      assert.equal(panel.end.title, "Everyone passed");
-      assert.deepEqual(
-        panel.end.sides.map((t) => t.points),
-        ["0", "0"],
-      );
-      continue;
-    }
-    assert.equal(panel.end.good, table.result.team === teamOf(table.seat));
-    assert.deepEqual(
-      panel.end.sides.map((t) => t.points),
-      table.result.points.map(String),
-    );
+      assert.deepEqual([end.title, end.won, end.bid], ["Everyone passed", null, null]);
+    } else outcomes.add(checkBidLine(table, end));
   }
   assert.ok(thrown > 0, "no hand was thrown in");
+  assert.ok(outcomes.has("made") && outcomes.has("set"), [...outcomes].join());
 });
+
+/** A played hand's end: won or lost for your team, and the bidding team's bid and how it went; returns that word. */
+function checkBidLine(table: Table, end: TeamEnd): string {
+  const result = table.result;
+  if (result === null) throw new Error("no result");
+  const won = result.team === teamOf(table.seat);
+  assert.equal(end.won, won);
+  assert.equal(end.title, won ? "You won the hand" : "You lost the hand");
+  const bidder = teamOf(result.bidder);
+  assert.deepEqual([end.bid?.team, end.bid?.name], [bidder, `Team ${bidder + 1}`]);
+  const said = { made: "made", set: "set", nelloMade: "made", nelloCaught: "caught" }[result.outcome];
+  // A Nello played on a 42 bid is said as the Nello it was.
+  const nello = result.contract.kind === "nello";
+  assert.equal(end.bid?.text, `bid ${bidText({ ...result.bid, nello })} · ${said}`);
+  return said;
+}
 
 test("every bid on the card has its step, a Nello bid the step it goes with", () => {
   for (const table of tables()) {
