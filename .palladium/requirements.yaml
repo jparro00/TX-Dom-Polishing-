@@ -309,6 +309,10 @@ feedback:
 - id: F-076
   date: 2026-12-02 09:52
   said: okay go ahead and note that we will need to handle the other one offs afterwards
+- id: F-077
+  date: 2026-12-02 10:47
+  said: A few issues. Slant of tally's looks too drastic on phone. We have clipping o the left right and
+    bottom of the team objects
 requirements:
 - id: R-001
   status: active
@@ -983,14 +987,8 @@ requirements:
 - id: R-051
   status: active
   area: client
-  text: The hand-end card leaves the dominoes still in players' hands on the table in view; says whether
-    your team won or lost, and under it one line names the team that bid in its colour with the bid and
-    how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name on a
-    tab in its colour joined to the top of its outlined box (header style C), each box a dark see-through
-    panel and the tabs and bid tag edged in white so the full team colours stand out on the blue card
-    (option D); the tally marks 3 px round-ended strokes leaning about 15 degrees, the fifth crossing
-    the other way (T2), drawn by one shared tally component the score bar uses too (a change to it changes
-    both); team colours from the one shared definition (R-052)
+  text: The hand-end card's tally marks lean only slightly (the slant on a phone was too drastic), and
+    nothing on the team tabs and boxes is clipped at the left, right or bottom.
   history:
   - date: 2026-12-02 08:01
     change: added
@@ -1068,6 +1066,11 @@ requirements:
       (option D); the tally marks 3 px round-ended strokes leaning about 15 degrees, the fifth crossing
       the other way (T2), drawn by one shared tally component the score bar uses too (a change to it changes
       both); team colours from the one shared definition (R-052)
+  - date: 2026-12-02 10:47
+    change: clarified
+    feedback: F-077
+    text: The hand-end card's tally marks lean only slightly (the slant on a phone was too drastic), and
+      nothing on the team tabs and boxes is clipped at the left, right or bottom.
 - id: R-052
   status: active
   area: client

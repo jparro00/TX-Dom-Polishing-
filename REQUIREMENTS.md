@@ -28,8 +28,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 ### Client
 
-- **R-051** The hand-end card leaves the dominoes still in players' hands on the table in view; says whether your team won or lost, and under it one line names the team that bid in its colour with the bid and how it went; under a 'Marks' heading, each team's tally marks left and right, the team's name on a tab in its colour joined to the top of its outlined box (header style C), each box a dark see-through panel and the tabs and bid tag edged in white so the full team colours stand out on the blue card (option D); the tally marks 3 px round-ended strokes leaning about 15 degrees, the fifth crossing the other way (T2), drawn by one shared tally component the score bar uses too (a change to it changes both); team colours from the one shared definition (R-052) _(clarified 2026-12-02)_
-  > "lets do T2 on D. make sure team colors and tallys are reusable."
+- **R-051** The hand-end card's tally marks lean only slightly (the slant on a phone was too drastic), and nothing on the team tabs and boxes is clipped at the left, right or bottom. _(clarified 2026-12-02)_
+  > "A few issues. Slant of tally's looks too drastic on phone. We have clipping o the left right and bottom of the team objects"
 - **R-052** Each team's colour is defined in one place and every part of the UI that shows a team's colour uses it, so changing it there changes it everywhere
   > "Team colors need to be reusable (change it one place to change everywhere)"
 - **R-053** After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in by hand become shared colour definitions, and pieces built separately in each place (score boxes, seat tags, buttons' styles and the like) become shared components

@@ -5,7 +5,7 @@
 /** The drawing's height, in pixels. */
 const TALLY_H = 24;
 /** Each stroke leans this far right over its height. */
-const LEAN = 6.5;
+const LEAN = 3;
 /** Strokes 7px apart; a five takes 38px, the room between fives included. */
 const STROKE_GAP = 7;
 const FIVE_W = 38;

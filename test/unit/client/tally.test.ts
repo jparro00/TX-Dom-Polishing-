@@ -30,12 +30,12 @@ test("24px tall and as wide as its fives, with a viewBox so a narrow place can s
   }
 });
 
-test("the four lean right 6.5px over their height, 7px apart; the fifth crosses them the other way; fives 38px apart", () => {
+test("the four lean right 3px over their height, 7px apart; the fifth crosses them the other way; fives 38px apart", () => {
   const six = strokes(tally(6));
   const first = six[0] ?? "";
   assert.deepEqual(
     ["x1", "y1", "x2", "y2"].map((name) => attr(first, name)),
-    [1.75, 21.5, 8.25, 2.5],
+    [3.5, 21.5, 6.5, 2.5],
   );
   assert.equal(attr(six[3] ?? "", "x1") - attr(first, "x1"), 21);
   const across = six[4] ?? "";
