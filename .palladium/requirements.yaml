@@ -260,6 +260,10 @@ feedback:
   said: My partner over bid my 84 with 3 marks. 1 it over bid me (it should have high confidence to over
     bid me). 2 we only needed 2 points not 3. 3 and most importantly, as far as I can tell it didn't even
     have a hand width playing and it gambled 33% chance to get me in the lead. Identify the issue
+- id: F-065
+  date: 2026-12-01 23:56
+  said: Well hold on. Before you go claiming it just over rated its odds, what on earth is this hand?  In
+    what world does it win 84?
 requirements:
 - id: R-001
   status: active
@@ -914,8 +918,9 @@ requirements:
   status: active
   area: ai
   text: 'Texas 42 bot bidding: a bot overbids its partner''s bid only with high confidence; it never bids
-    more marks than the team needs to win the game; and it doesn''t gamble a mark bid on getting its partner
-    into the lead with a hand that can''t make it'
+    more marks than the team needs to win the game; it doesn''t gamble a mark bid on getting its partner
+    into the lead with a hand that can''t make it; and a weak hand (such as 2-2, 6-5, 3-0, 2-0, 4-3, 6-4,
+    0-0) is never rated as able to take every trick'
   history:
   - date: 2026-12-01 23:43
     change: added
@@ -923,3 +928,10 @@ requirements:
     text: 'Texas 42 bot bidding: a bot overbids its partner''s bid only with high confidence; it never
       bids more marks than the team needs to win the game; and it doesn''t gamble a mark bid on getting
       its partner into the lead with a hand that can''t make it'
+  - date: 2026-12-01 23:56
+    change: clarified
+    feedback: F-065
+    text: 'Texas 42 bot bidding: a bot overbids its partner''s bid only with high confidence; it never
+      bids more marks than the team needs to win the game; it doesn''t gamble a mark bid on getting its
+      partner into the lead with a hand that can''t make it; and a weak hand (such as 2-2, 6-5, 3-0, 2-0,
+      4-3, 6-4, 0-0) is never rated as able to take every trick'
