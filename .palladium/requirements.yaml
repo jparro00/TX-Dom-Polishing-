@@ -250,6 +250,11 @@ feedback:
   said: hmm... I am realizing when I bid nello it says "30 nello" or "42 nello".  that is not a real thing.  there
     is nello which starts at 1 mark and can increase from there only based on previous bids.  is that
     your understanding?
+- id: F-063
+  date: 2026-12-01 22:37
+  said: 'Why did the bot throw off ok turn two instead of bleeding the rest if the trumps? [I proposed
+    a test position from his hand plus a tie-break: the bidder keeps leading trumps while the other team
+    might still hold one] Yes'
 requirements:
 - id: R-001
   status: active
@@ -887,3 +892,16 @@ requirements:
     feedback: F-061
     text: The lead and trump shown during play, and the trump choices on the trump selection screen, are
       drawn in the domino style the player has selected.
+- id: R-049
+  status: active
+  area: ai
+  text: 'Texas 42 bot: while the other team may still hold a trump, the bidder keeps leading trumps (bleeding
+    them) rather than cashing an off or leading a side suit, unless another lead is clearly better; this
+    hand is a test position'
+  history:
+  - date: 2026-12-01 22:37
+    change: added
+    feedback: F-063
+    text: 'Texas 42 bot: while the other team may still hold a trump, the bidder keeps leading trumps
+      (bleeding them) rather than cashing an off or leading a side suit, unless another lead is clearly
+      better; this hand is a test position'

@@ -3,12 +3,14 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (48)
+## Active (49)
 
 ### Ai
 
 - **R-043** Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions stay fast enough for that.
   > "For now we will keep the bots on the same thread"
+- **R-049** Texas 42 bot: while the other team may still hold a trump, the bidder keeps leading trumps (bleeding them) rather than cashing an off or leading a side suit, unless another lead is clearly better; this hand is a test position
+  > "Why did the bot throw off ok turn two instead of bleeding the rest if the trumps? [I proposed a test position from his hand plus a tie-break: the bidder keeps leading trumps while the other team might..."
 
 ### Architecture
 
