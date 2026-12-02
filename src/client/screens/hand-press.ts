@@ -1,8 +1,9 @@
 // What a press on a tile becomes. Held still on one of your tiles it lifts the tile off the table and turns it end for
 // end there and then; the raised tile may be moved along the hand, and letting go sets it down (R-055). Moved sideways
 // first, it drags the tile along your hand and the others slide over to the shuffle sound (R-056), and turns nothing
-// (R-054). Swiped up, the game screen may make it a trade for Texas Moon's widow. Let
-// go without any of these, it is a tap, which the game screen's click handles.
+// (R-054). Swiped up, the game screen may make it a trade for Texas Moon's widow. Let go without any of these, it is a
+// tap, which the game screen's click handles. A mouse's right click on one of your tiles turns it end for end where it
+// lies, one turn a click (R-057).
 
 import type { Tile } from "../../engine/tiles.ts";
 import {
@@ -25,6 +26,9 @@ import { placeOf } from "../ui/tile-layer.ts";
 
 /** A press that ends this far above where it started, and more up than across, is a swipe up. */
 const SWIPE_PX = 24;
+
+/** PointerEvent.button for a mouse's right button. */
+const RIGHT = 2;
 
 /** A tap this soon after a drag or a turn is let go is that press's own click: it plays nothing. */
 const AFTER_LET_GO_MS = 400;
@@ -104,6 +108,11 @@ export class HandPress {
   }
 
   pressed(e: PointerEvent): void {
+    if (e.pointerType === "mouse" && e.button === RIGHT) {
+      this.#rightClicked(e);
+      return;
+    }
+    if (e.button !== 0) return;
     this.#endPress();
     const id = this.#tiles.idOf(e.target);
     if (id === null) return;
@@ -192,12 +201,25 @@ export class HandPress {
     const pose = this.#host.cast()?.poses[press.id];
     if (tile === undefined || pose === undefined) return;
     press.claim = "lift";
-    this.#host.unmark();
-    this.#host.arrange({ turned: turnedOnce(this.#host.arranged()?.turned ?? [], tile) });
-    this.#host.slide();
+    this.#turnOver(tile);
     const at = this.#liftPlace(press.id);
     this.#lifted = { id: press.id, tile, at };
     if (at !== null) this.#tiles.hold(press.id, at, placeOf(pose), TURN_MS);
+  }
+
+  /** A right click on one of your tiles turns it end for end where it lies, while no other press is under way. */
+  #rightClicked(e: PointerEvent): void {
+    const id = this.#tiles.idOf(e.target);
+    const tile = id === null ? undefined : this.#yourTile(id);
+    if (tile === undefined || this.#press !== null || this.#drag !== null || this.#lifted !== null) return;
+    this.#turnOver(tile);
+  }
+
+  /** Your tile turns end for end: the other end goes on top, and the hand is drawn so. */
+  #turnOver(tile: Tile): void {
+    this.#host.unmark();
+    this.#host.arrange({ turned: turnedOnce(this.#host.arranged()?.turned ?? [], tile) });
+    this.#host.slide();
   }
 
   /** Where a lifted tile is held: above its place in the row, bigger. */

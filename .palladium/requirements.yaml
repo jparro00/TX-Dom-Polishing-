@@ -340,6 +340,9 @@ feedback:
   date: 2026-12-02 16:35
   said: replace the trick taken with these tile sounds that lineup with Nguyen the dominoes come down
     individually into each of their correct spaces.  Make sure you use the proper sound framework.
+- id: F-085
+  date: 2026-12-02 17:19
+  said: on desktop I want right click to rotate as well (just one click).
 requirements:
 - id: R-001
   status: active
@@ -1196,3 +1199,14 @@ requirements:
     feedback: F-083
     text: When you drag one of your tiles along the hand and another tile slides out of its way, the shuffle
       sound plays.
+- id: R-057
+  status: active
+  area: hand
+  text: On desktop a right click on one of your tiles turns it end over end (the other end on top) in
+    place, one click per turn, with no lift.
+  history:
+  - date: 2026-12-02 17:19
+    change: added
+    feedback: F-085
+    text: On desktop a right click on one of your tiles turns it end over end (the other end on top) in
+      place, one click per turn, with no lift.

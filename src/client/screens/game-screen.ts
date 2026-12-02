@@ -117,7 +117,7 @@ export class GameScreen implements Screen {
     this.#geo = this.#layOut(this.#read());
     tileLayer.addEventListener("click", (e) => this.#tapped(e.target));
     tileLayer.addEventListener("pointerdown", (e) => this.#hand.pressed(e));
-    // A long press turns a tile: no menu or callout over it.
+    // A long press or a right click turns a tile: no menu or callout over it.
     tileLayer.addEventListener("contextmenu", (e) => e.preventDefault());
     // A swipe or a drag ends wherever the finger leaves the screen: a mouse is over the felt by then, a finger still on
     // the tile.

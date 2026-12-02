@@ -1,7 +1,8 @@
 // R-055: a long press on one of your tiles lifts it off the table and turns it end for end while still held; raised,
 // it can be moved along the hand, and letting go sets it down. It plays nothing, even on your turn. A press that moves
-// sideways first is a drag and turns nothing; the tiles it passes slide aside to the shuffle sound (R-056). Texas 42 single
-// player on one phone, with the mouse (the page's pointer events are the same for a finger).
+// sideways first is a drag and turns nothing; the tiles it passes slide aside to the shuffle sound (R-056). A right
+// click turns a tile where it lies, once a click (R-057). Texas 42 single player on one phone, with the mouse (the
+// page's pointer events are the same for a finger).
 
 import assert from "node:assert/strict";
 import type { TestContext } from "node:test";
@@ -42,7 +43,10 @@ async function longPress(page: Page, spot: TileSpot): Promise<void> {
   await page.waitForTimeout(700);
 }
 
-/** A press that moves sideways straight away is a drag: it turns nothing, however long it is held, and the tiles it passes slide aside to the shuffle sound (R-056). */
+/**
+ * A press that moves sideways straight away is a drag: it turns nothing, however long it is held, and the tiles it
+ * passes slide aside to the shuffle sound (R-056).
+ */
 async function checkDragTurnsNothing(page: Page): Promise<void> {
   const was = await turns(page);
   const [head] = await hand(page);
@@ -58,6 +62,35 @@ async function checkDragTurnsNothing(page: Page): Promise<void> {
   assert.ok((await takeSounds(page)).includes("sfx-shuffle"), "the tiles slid aside to the shuffle sound");
   assert.deepEqual(await turns(page), [...was.slice(1), was[0]], "the dragged tile moved to the end, unturned");
   assert.equal((await hand(page)).length, 7, "the drag played nothing");
+}
+
+/** A right click turns the tile end for end where it lies, without lifting it, and a second turns it back (R-057). */
+async function checkRightClick(page: Page): Promise<void> {
+  const was = await turns(page);
+  const before = await hand(page);
+  const target = before[3];
+  if (target === undefined) throw new Error("no hand");
+  await page.mouse.move(target.x, target.y);
+  await page.mouse.down({ button: "right" });
+  await page.waitForTimeout(700);
+  const top = (await page.locator(".tiles .tile").nth(target.index).boundingBox())?.y ?? -Infinity;
+  assert.ok(top >= target.y - target.height / 2 - 2, "a right click does not lift the tile, even held");
+  await page.mouse.up({ button: "right" });
+  await settle(page);
+  assert.deepEqual(
+    await turns(page),
+    was.map((r, i) => (i === 3 ? flipped(r) : r)),
+    "the clicked tile turned end for end once, the others did not",
+  );
+  const after = await hand(page);
+  assert.deepEqual(
+    after.map((s) => s.index),
+    before.map((s) => s.index),
+    "every tile kept its place and nothing was played",
+  );
+  await page.mouse.click(target.x, target.y, { button: "right" });
+  await settle(page);
+  assert.deepEqual(await turns(page), was, "a second right click turns it back");
 }
 
 async function checkTurn(phones: Phone[]): Promise<void> {
@@ -104,10 +137,11 @@ async function checkTurn(phones: Phone[]): Promise<void> {
   assert.equal((await hand(page)).length, 7, "moving it played nothing");
 
   await checkDragTurnsNothing(page);
+  await checkRightClick(page);
   await page.context().close();
 }
 
-test("Texas 42: a long press lifts and turns a tile, which may then be moved; a drag turns nothing (R-055)", async (t: TestContext) => {
+test("Texas 42: a long press lifts and turns a tile, which may then be moved; a drag turns nothing; a right click turns (R-055, R-057)", async (t: TestContext) => {
   const phones: Phone[] = [];
   await shotsOnFailure(
     t.name,
