@@ -7,8 +7,8 @@
 // tile never moves when another is played.
 //
 // Each tile lies with the suit it sorts under on top (a tile is drawn high end up, so a trump whose trump pip is its
-// low end lies turned), and the sort runs slowly enough to follow. A long press on a tile lifts it, and letting go
-// turns it end for end (R-055).
+// low end lies turned), and the sort runs slowly enough to follow. A long press on a tile lifts it and turns it end
+// for end (R-055).
 
 import type { Contract, Suit } from "../../engine/core/contract.ts";
 import { ledSuit, rankIn } from "../../engine/core/contract.ts";
@@ -29,7 +29,7 @@ export const LONG_PRESS_MS = 450;
 /** How much bigger a tile lifted for turning is drawn, so it shows it is off the table. */
 export const LIFT_SCALE = 1.12;
 
-/** How long a tile let go after a long press takes to turn and settle back into its place. */
+/** How long a tile a long press lifts takes to rise and turn end for end. */
 export const TURN_MS = 320;
 
 /** The pace the hand sorts at when trump is named, against the game's speed, and the pause before it starts. */

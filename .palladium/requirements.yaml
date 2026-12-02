@@ -329,6 +329,10 @@ feedback:
   said: lets do long press.  when it activates, the domino should raise up off the table (indicating it
     is active so they can let go), then on release rotate it and put it back down on the table in place
     (this should not interfere with moving the domino, so only activate if they are not moving it)
+- id: F-082
+  date: 2026-12-02 13:21
+  said: make the spin happen before I release instead.  allow me to change the position of the domino
+    once it is raised, just don't let me spin if I start by moving it
 requirements:
 - id: R-001
   status: active
@@ -1142,9 +1146,10 @@ requirements:
 - id: R-055
   status: active
   area: general
-  text: A long press on one of your tiles, without moving it, lifts it up off the table to show it is
-    active; letting go turns it end over end in place (the other end on top) and puts it back down. A
-    press that moves is still a drag and never turns the tile.
+  text: A long press on one of your tiles, without moving it, lifts it up off the table and turns it end
+    over end (the other end on top) right away, while it is still held. Once raised it can be moved along
+    the hand like a drag; letting go puts it back down. A press that starts by moving is a drag and never
+    turns the tile.
   history:
   - date: 2026-12-02 12:11
     change: added
@@ -1152,3 +1157,10 @@ requirements:
     text: A long press on one of your tiles, without moving it, lifts it up off the table to show it is
       active; letting go turns it end over end in place (the other end on top) and puts it back down.
       A press that moves is still a drag and never turns the tile.
+  - date: 2026-12-02 13:21
+    change: changed
+    feedback: F-082
+    text: A long press on one of your tiles, without moving it, lifts it up off the table and turns it
+      end over end (the other end on top) right away, while it is still held. Once raised it can be moved
+      along the hand like a drag; letting go puts it back down. A press that starts by moving is a drag
+      and never turns the tile.

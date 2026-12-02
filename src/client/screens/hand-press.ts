@@ -1,6 +1,6 @@
-// What a press on a tile becomes. Held still on one of your tiles it lifts the tile off the table, and letting go
-// turns it end for end and sets it back down in its place (R-055). Moved sideways first, it drags the tile along your
-// hand and the others slide over (R-054). Swiped up, the game screen may make it a trade for Texas Moon's widow. Let
+// What a press on a tile becomes. Held still on one of your tiles it lifts the tile off the table and turns it end for
+// end there and then; the raised tile may be moved along the hand, and letting go sets it down (R-055). Moved sideways
+// first, it drags the tile along your hand and the others slide over, and turns nothing (R-054). Swiped up, the game screen may make it a trade for Texas Moon's widow. Let
 // go without any of these, it is a tap, which the game screen's click handles.
 
 import type { Tile } from "../../engine/tiles.ts";
@@ -58,10 +58,12 @@ interface Held {
   at: Place | null;
 }
 
-/** A tile of yours being dragged: where its place was when the drag began, and where the press began. */
+/** A tile of yours being dragged: where its place was when the drag began, where the press began, and its size. */
 interface Drag extends Held {
   readonly fromX: number;
   readonly pressX: number;
+  /** 1, or LIFT_SCALE for a tile a long press raised before it moved. */
+  readonly scale: number;
 }
 
 /** The key of the tile drawn by element `id` in `cast`, or null for none. */
@@ -75,7 +77,7 @@ export class HandPress {
   readonly #tiles: TileLayer;
   #press: Press | null = null;
   #drag: Drag | null = null;
-  /** The tile a long press lifted, to turn when it is let go. */
+  /** The tile a long press lifted and turned, until it moves or is let go. */
   #lifted: Held | null = null;
   #liftTimer: ReturnType<typeof setTimeout> | undefined;
   /** When the last drag or turn was let go (performance.now()). */
@@ -106,26 +108,35 @@ export class HandPress {
     this.#liftTimer = setTimeout(() => this.#lift(), LONG_PRESS_MS);
   }
 
-  /** A press on a tile moving: once it goes sideways on one of your tiles, that tile is dragged along the hand. */
+  /**
+   * A press on a tile moving: once it goes sideways on one of your tiles, that tile is dragged along the hand; a tile a
+   * long press raised is dragged once it moves at all, still raised.
+   */
   moved(e: PointerEvent): void {
     const press = this.#press;
     if (press === null) return;
+    const claim = claimTilePress(e.clientX - press.x, e.clientY - press.y);
+    if (press.claim === "lift" && claim !== "tap") {
+      press.claim = "drag";
+      this.#lifted = null;
+      this.#drag = this.#startDrag(press, LIFT_SCALE);
+    }
     if (press.claim === "tap") {
-      press.claim = claimTilePress(e.clientX - press.x, e.clientY - press.y);
-      if (press.claim === "drag") this.#drag = this.#startDrag(press);
+      press.claim = claim;
+      if (claim === "drag") this.#drag = this.#startDrag(press, 1);
     }
     if (this.#drag !== null) this.#dragTo(this.#drag, e.clientX);
   }
 
   /**
-   * The press let go: a lifted tile turns, a dragged one settles. Returns the key of the tile it swiped up, or null
+   * The press let go: a lifted or dragged tile settles into its place. Returns the key of the tile it swiped up, or null
    * when it was no swipe up on a tile.
    */
   released(e: PointerEvent): string | null {
     const press = this.#press;
     this.#endPress();
     if (this.#lifted !== null) {
-      this.#setDown(true);
+      this.#setDown();
       return null;
     }
     if (this.#drag !== null || press === null || press.claim === "drag") {
@@ -137,11 +148,11 @@ export class HandPress {
     return keyOf(this.#host.cast(), press.id);
   }
 
-  /** The browser took the press away (a system gesture): a drag ends where it is, a lifted tile goes back unturned. */
+  /** The browser took the press away (a system gesture): a tile held up settles into its place. */
   cancelled(): void {
     this.#endPress();
     this.#dropDrag();
-    this.#setDown(false);
+    this.#setDown();
   }
 
   /** After the tiles move to a new frame, a tile held up goes back where it was held, if it is still yours. */
@@ -170,19 +181,20 @@ export class HandPress {
     return this.#host.shown()?.hand.find((t) => t === key);
   }
 
-  /**
-   * A press held still on one of your tiles lifts it off the table, bigger, to show it may be let go; moving it after
-   * that drags nothing.
-   */
+  /** A press held still on one of your tiles lifts it off the table, bigger, turning it end for end as it rises. */
   #lift(): void {
     const press = this.#press;
     if (press === null || press.claim !== "tap") return;
     const tile = this.#yourTile(press.id);
-    if (tile === undefined) return;
+    const pose = this.#host.cast()?.poses[press.id];
+    if (tile === undefined || pose === undefined) return;
     press.claim = "lift";
     this.#host.unmark();
-    this.#lifted = { id: press.id, tile, at: null };
-    this.holdAgain();
+    this.#host.arrange({ turned: turnedOnce(this.#host.arranged()?.turned ?? [], tile) });
+    this.#host.slide();
+    const at = this.#liftPlace(press.id);
+    this.#lifted = { id: press.id, tile, at };
+    if (at !== null) this.#tiles.hold(press.id, at, placeOf(pose), TURN_MS);
   }
 
   /** Where a lifted tile is held: above its place in the row, bigger. */
@@ -192,22 +204,18 @@ export class HandPress {
     return { ...placeOf(pose), y: pose.y - LIFT_PX, scale: pose.scale * LIFT_SCALE };
   }
 
-  /** Lets go of the lifted tile: it settles back into its place, turning end for end as it does when `turn`. */
-  #setDown(turn: boolean): void {
+  /** Lets go of the lifted tile: it settles back down into its place. */
+  #setDown(): void {
     const lifted = this.#lifted;
     this.#lifted = null;
     if (lifted === null) return;
     this.#letGoAt = performance.now();
-    if (turn) {
-      this.#host.arrange({ turned: turnedOnce(this.#host.arranged()?.turned ?? [], lifted.tile) });
-      this.#host.slide();
-    }
     const pose = this.#host.cast()?.poses[lifted.id];
-    if (pose !== undefined && lifted.at !== null) this.#tiles.drop(lifted.id, lifted.at, pose, TURN_MS);
+    if (pose !== undefined && lifted.at !== null) this.#tiles.drop(lifted.id, lifted.at, pose);
   }
 
-  /** The drag of the tile pressed, or null when it is not one of your tiles face up. */
-  #startDrag(press: Press): Drag | null {
+  /** The drag of the tile pressed, drawn `scale` times its size, or null when it is not one of your tiles face up. */
+  #startDrag(press: Press, scale: number): Drag | null {
     const table = this.#host.shown();
     const tile = this.#yourTile(press.id);
     if (table === null || tile === undefined) return null;
@@ -215,7 +223,7 @@ export class HandPress {
     this.#host.unmark();
     const order = yourOrder(table);
     const from = tileInRow(atPlace(this.#host.geo().rows, 0), order.indexOf(tile), order.length);
-    return { id: press.id, tile, fromX: from.x, pressX: press.x, at: null };
+    return { id: press.id, tile, fromX: from.x, pressX: press.x, scale, at: null };
   }
 
   /**
@@ -234,7 +242,7 @@ export class HandPress {
     }
     const pose = this.#host.cast()?.poses[drag.id];
     if (pose === undefined) return;
-    drag.at = { ...placeOf(pose), x, y: pose.y - LIFT_PX };
+    drag.at = { ...placeOf(pose), x, y: pose.y - LIFT_PX, scale: pose.scale * drag.scale };
     this.#tiles.hold(drag.id, drag.at);
   }
 

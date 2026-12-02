@@ -3,7 +3,7 @@
 // redraws what is around them. Tapping one of your tiles plays it when that is a legal move; while Texas Moon's bid
 // winner chooses, swiping one of their tiles up trades it for the widow on the table, until the card sends the trade.
 // Dragging one of your tiles sideways moves it in your hand, and the others slide over (R-054). A long press on one
-// lifts it off the table; letting go turns it end for end and sets it back down in its place (R-055).
+// lifts it off the table and turns it end for end; it may then be moved, and letting go sets it down (R-055).
 
 import type { GameEvent, GameId } from "../../engine/games.ts";
 import type { Tile } from "../../engine/tiles.ts";

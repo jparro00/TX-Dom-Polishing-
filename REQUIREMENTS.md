@@ -44,8 +44,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-054** Once trump is named the hand sorts itself, slowly enough to follow: trumps first, highest to lowest, then each other suit together with its double leading, and each tile turned so the suit it is sorted under is at the top. The player can also drag a tile sideways to move it in the hand; the others slide over, a tap still plays and a swipe up still trades. A drag after trump is named keeps that order until the next hand. Played tiles still leave their spot empty. _(clarified 2026-12-02)_
   > "the auto sort is a little too fast, and it should put the sorting suit at the top (flip the domino). also before you build that I want your perspective on how we could allow flipping the dominoes manu..."
-- **R-055** A long press on one of your tiles, without moving it, lifts it up off the table to show it is active; letting go turns it end over end in place (the other end on top) and puts it back down. A press that moves is still a drag and never turns the tile.
-  > "lets do long press. when it activates, the domino should raise up off the table (indicating it is active so they can let go), then on release rotate it and put it back down on the table in place (this..."
+- **R-055** A long press on one of your tiles, without moving it, lifts it up off the table and turns it end over end (the other end on top) right away, while it is still held. Once raised it can be moved along the hand like a drag; letting go puts it back down. A press that starts by moving is a drag and never turns the tile. _(changed 2026-12-02)_
+  > "make the spin happen before I release instead. allow me to change the position of the domino once it is raised, just don't let me spin if I start by moving it"
 
 ### Handoff
 

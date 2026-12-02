@@ -326,14 +326,31 @@ export class TileLayer {
 
   /**
    * Holds element `id` under a finger dragging it (R-054): drawn at `at` above every other tile, flat, with anything
-   * that was moving it stopped. A run that starts while it is held moves it too, so hold it again after one.
+   * that was moving it stopped; given `from`, it gets there from `from` in `ms`. A run that starts while it is held
+   * moves it too, so hold it again after one.
    */
-  hold(id: number, at: Place): void {
+  hold(id: number, at: Place, from?: Place, ms = SETTLE_MS): void {
     const tile = this.#tile(id);
     this.#stop(tile);
     tile.el.classList.toggle("rest", true);
     tile.el.style.zIndex = String(this.#tiles.length * 3);
     tile.el.style.transform = restTransform(at);
+    if (from === undefined) return;
+    // Coming from `from` (a long press lifting and turning it, R-055): it moves there in `ms`, then stays held.
+    const track: Track = {
+      keys: [
+        { at: 0, place: from, ease: EMPHASIZED },
+        { at: ms, place: at, ease: null },
+      ],
+      face: null,
+      swap: null,
+      total: ms,
+    };
+    const motion = tile.el.animate([{ transform: restTransform(from) }, { transform: restTransform(at) }], {
+      duration: ms,
+      easing: `cubic-bezier(${EMPHASIZED.join(",")})`,
+    });
+    tile.run = { track, speed: 1, motion, anims: [motion] };
   }
 
   /** Lets go of the element held at `from`: it settles into `pose`, its place in the row, in `ms`. */
