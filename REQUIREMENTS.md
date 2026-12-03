@@ -3,16 +3,18 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (58)
+## Active (59)
 
 ### Ai
 
-- **R-043** Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions stay fast enough for that.
-  > "For now we will keep the bots on the same thread"
+- **R-043** Bots think on a separate thread from the game (a Web Worker in the browser, a worker thread on the server), starting when their turn starts so the thinking overlaps the pause a bot already takes before it moves; the screen never freezes while a bot thinks, and one room's bot never holds up other rooms _(changed 2026-12-03)_
+  > "Yes let's do this"
 - **R-049** Texas 42 bot: while the other team may still hold a trump, the bidder keeps leading trumps (bleeding them) rather than cashing an off or leading a side suit, unless another lead is clearly better; this hand is a test position
   > "Why did the bot throw off ok turn two instead of bleeding the rest if the trumps? [I proposed a test position from his hand plus a tie-break: the bidder keeps leading trumps while the other team might..."
 - **R-050** Texas 42 bot bidding: a bot overbids its partner's bid only with high confidence; it never bids more marks than the team needs to win the game; it doesn't gamble a mark bid on getting its partner into the lead with a hand that can't make it; and a weak hand (such as 2-2, 6-5, 3-0, 2-0, 4-3, 6-4, 0-0) is never rated as able to take every trick _(clarified 2026-12-01)_
   > "Well hold on. Before you go claiming it just over rated its odds, what on earth is this hand? In what world does it win 84?"
+- **R-059** Texas 42 bots get a larger search budget for every play in the first two tricks of a hand (the opening lead and trick 2), enough to fully solve all of the deals they sample; fewer than a minimum number of solved deals never overrules the old play; afterwards the bidding correction is re-run against the stronger play _(clarified 2026-12-03)_
+  > "Also I assume it's extra budget for turns 1 and 2"
 
 ### Architecture
 

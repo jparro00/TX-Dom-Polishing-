@@ -346,6 +346,15 @@ feedback:
 - id: F-086
   date: 2026-12-02 21:50
   said: Add the original domino colors in with the optional dots colors
+- id: F-087
+  date: 2026-12-03 13:27
+  said: Okay yes, let's give them more budget for first plays.
+- id: F-088
+  date: 2026-12-03 13:34
+  said: Yes let's do this
+- id: F-089
+  date: 2026-12-03 13:34
+  said: Also I assume it's extra budget for turns 1 and 2
 requirements:
 - id: R-001
   status: active
@@ -908,14 +917,23 @@ requirements:
 - id: R-043
   status: active
   area: ai
-  text: Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions
-    stay fast enough for that.
+  text: Bots think on a separate thread from the game (a Web Worker in the browser, a worker thread on
+    the server), starting when their turn starts so the thinking overlaps the pause a bot already takes
+    before it moves; the screen never freezes while a bot thinks, and one room's bot never holds up other
+    rooms
   history:
   - date: 2026-12-01 11:29
     change: added
     feedback: F-053
     text: Bots think on the same thread as the game (no Web Worker or worker_thread) for now; their decisions
       stay fast enough for that.
+  - date: 2026-12-03 13:34
+    change: changed
+    feedback: F-088
+    text: Bots think on a separate thread from the game (a Web Worker in the browser, a worker thread
+      on the server), starting when their turn starts so the thinking overlaps the pause a bot already
+      takes before it moves; the screen never freezes while a bot thinks, and one room's bot never holds
+      up other rooms
 - id: R-044
   status: active
   area: ui
@@ -1224,3 +1242,24 @@ requirements:
     feedback: F-086
     text: Custom's dot colours to pick from include the Original dominoes' pip colours (one to seven),
       shown first
+- id: R-059
+  status: active
+  area: ai
+  text: Texas 42 bots get a larger search budget for every play in the first two tricks of a hand (the
+    opening lead and trick 2), enough to fully solve all of the deals they sample; fewer than a minimum
+    number of solved deals never overrules the old play; afterwards the bidding correction is re-run against
+    the stronger play
+  history:
+  - date: 2026-12-03 13:27
+    change: added
+    feedback: F-087
+    text: Texas 42 bots get a larger search budget for their first plays of a hand (the opening lead,
+      and any early move where the normal budget solves only a few of its sampled deals), so a first play
+      is never decided by one or two imagined deals
+  - date: 2026-12-03 13:34
+    change: clarified
+    feedback: F-089
+    text: Texas 42 bots get a larger search budget for every play in the first two tricks of a hand (the
+      opening lead and trick 2), enough to fully solve all of the deals they sample; fewer than a minimum
+      number of solved deals never overrules the old play; afterwards the bidding correction is re-run
+      against the stronger play
