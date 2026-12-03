@@ -57,5 +57,8 @@ export function loadBaseline(): Promise<Baseline> {
   return loadBotAt(BASELINE_COMMIT);
 }
 
+/** The bots before R-059 (palladium dca10b9): one 40k-node search budget for every decision. */
+export const PRE_R059_COMMIT = "dca10b93e7ff318879a5834bf39bbd90dc8e63f8";
+
 /** The bots after R-042 stage 2 (palladium 33b3eca): Texas 42's search play with the old bidding. */
 export const STAGE2_COMMIT = "33b3eca05755ac22f308a4e4d94524c6637c6398";

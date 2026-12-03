@@ -1,7 +1,7 @@
 // Prints a match between two bots (match.ts): games won by each with a 95% interval, how each bids and how its
 // contracts fare (by level and contract), marks a hand, and how long each takes to decide a move. A long match can be
 // played in parts at once, each part a process of its own on its own deals, joined at the end.
-// Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B] [parts]   (bots: today, search, stage2,
+// Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B] [parts]   (bots: today, search, stage2, prer059,
 // baseline; `today` by default; parts: processes, 1 by default)
 
 import { execFile } from "node:child_process";
@@ -10,20 +10,21 @@ import { promisify } from "node:util";
 import { chooseAction } from "../src/engine/ai/bot.ts";
 import type { GameId } from "../src/engine/games.ts";
 import { isGameId } from "../src/engine/games.ts";
-import { BASELINE_COMMIT, loadBotAt, STAGE2_COMMIT } from "./baseline.ts";
+import { BASELINE_COMMIT, loadBotAt, PRE_R059_COMMIT, STAGE2_COMMIT } from "./baseline.ts";
 import type { Bot, BotTally, MatchResult, Timing } from "./match.ts";
 import { joinMatches, playMatch } from "./match.ts";
 
 /**
  * The bots a match can name: today's; `search`, kept as a name for today's since R-042 wired its search play into
- * Texas 42's trump hands; and, where git has them, `baseline` (the bots as of 2026-12-01, before R-042) and `stage2`
- * (R-042 stage 2: search play with the old bidding).
+ * Texas 42's trump hands; and, where git has them, `baseline` (the bots as of 2026-12-01, before R-042), `stage2`
+ * (R-042 stage 2: search play with the old bidding) and `prer059` (before R-059's larger budget for tricks 1 and 2).
  */
 async function namedBots(): Promise<{ readonly [name: string]: Bot }> {
   const bots: { [name: string]: Bot } = { today: chooseAction, search: chooseAction };
   for (const [name, commit] of [
     ["baseline", BASELINE_COMMIT],
     ["stage2", STAGE2_COMMIT],
+    ["prer059", PRE_R059_COMMIT],
   ] as const) {
     const loaded = await loadBotAt(commit);
     if ("bot" in loaded) bots[name] = loaded.bot;
