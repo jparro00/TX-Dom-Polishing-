@@ -86,15 +86,26 @@ export class ThreadThinker implements Thinker {
     return () => ticket.cancel();
   }
 
-  /** Sends a view to the freest thread, or thinks it through inline when no thread is left. */
+  /** Sends a view to the freest thread, or thinks it through inline when no thread is left or it can't be sent. */
   #send(open: Open): void {
     open.ticket.cancel = () => {};
     const lane = this.#freest();
-    if (lane === null) return this.#answer(answerAsk({ id: 0, view: open.view }), open.done);
+    if (lane === null) return this.#inline(open);
     const id = ++this.#next;
     lane.open.set(id, open);
     open.ticket.cancel = () => void lane.open.delete(id);
-    lane.thread.post({ id, view: open.view });
+    try {
+      lane.thread.post({ id, view: open.view });
+    } catch (err) {
+      lane.open.delete(id);
+      open.ticket.cancel = () => {};
+      this.#log(`a view could not be sent to a bot thread: ${err instanceof Error ? err.message : String(err)}`);
+      this.#inline(open);
+    }
+  }
+
+  #inline(open: Open): void {
+    this.#answer(answerAsk({ id: 0, view: open.view }), open.done);
   }
 
   /** Ends every thread; later views are thought through inline. */

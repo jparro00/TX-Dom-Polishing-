@@ -5,13 +5,14 @@
 // Dragging one of your tiles sideways moves it in your hand, and the others slide over (R-054). A long press on one
 // lifts it off the table and turns it end for end; it may then be moved, and letting go sets it down (R-055).
 
-import type { GameEvent, GameId } from "../../engine/games.ts";
+import type { Action, GameEvent, GameId } from "../../engine/games.ts";
 import type { Tile } from "../../engine/tiles.ts";
+import type { Thinker } from "../../host/sources.ts";
 import type { RoomInfo } from "../../protocol/messages.ts";
 import { boardOf } from "../ui/boards.ts";
 import { cuesFor } from "../ui/cues.ts";
 import { dominoDefs } from "../ui/domino.ts";
-import { canHint, HINT_MS, hintOf } from "../ui/hint.ts";
+import { askHint, canHint, HINT_MS } from "../ui/hint.ts";
 import { historyStrips } from "../ui/history.ts";
 import { SORT_PACE, SORT_PAUSE_MS } from "../ui/hand-order.ts";
 import { hud } from "../ui/hud.ts";
@@ -59,6 +60,8 @@ export class GameScreen implements Screen {
   readonly #bones: BonesView;
   readonly #menu: Menu;
   readonly #settings: SettingsSheet;
+  /** Where the Hint's bot thinks. */
+  readonly #thinker: Thinker;
   #hintTimer: ReturnType<typeof setTimeout> | undefined;
   readonly #probe = el("div", "insetProbe");
   readonly #watch = new ScreenWatch();
@@ -85,9 +88,10 @@ export class GameScreen implements Screen {
    */
   #arranged: Arranged | null = null;
 
-  constructor(parent: HTMLElement, actions: GameActions, sounds: Sounds, layers: Layers) {
+  constructor(parent: HTMLElement, actions: GameActions, sounds: Sounds, layers: Layers, thinker: Thinker) {
     this.#actions = actions;
     this.#sounds = sounds;
+    this.#thinker = thinker;
     const hudLayer = el("div", "hud");
     const tileLayer = el("div", "tiles");
     const defs = el("div");
@@ -196,10 +200,18 @@ export class GameScreen implements Screen {
     this.#hintable();
   }
 
-  /** The menu's Hint: marks the tile the bot would play for you, or the bid, trump or answer on the card. */
+  /**
+   * The menu's Hint: marks the tile the bot would play for you, or the bid, trump or answer on the card, once it has
+   * thought, if the table is still the one it was asked for.
+   */
   #hint(): void {
-    const action = hintOf(this.#table, this.#latest);
-    if (action === null) return;
+    const table = this.#table;
+    askHint(table, this.#latest, this.#thinker, (action) => {
+      if (action !== null && this.#table === table && this.#latest) this.#mark(action);
+    });
+  }
+
+  #mark(action: Action): void {
     if (action.type !== "play" && action.type !== "swap") {
       this.#panel.hint(action);
       return;

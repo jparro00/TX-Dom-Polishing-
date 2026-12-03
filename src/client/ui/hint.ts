@@ -1,8 +1,9 @@
 // The menu's Hint (E2): the move the bot would make for you now. The bot is given the table the client holds, which is
-// your own seat's view (the server never sends another seat's hand), so a hint can't see what you couldn't.
+// your own seat's view (the server never sends another seat's hand), so a hint can't see what you couldn't. It thinks
+// on the page's bot thread (R-043), so a long think never freezes the screen.
 
-import { chooseAction } from "../../engine/ai/bot.ts";
 import type { Action } from "../../engine/games.ts";
+import type { Thinker } from "../../host/sources.ts";
 import type { Table } from "./table.ts";
 
 /** How long the suggestion stays marked, in milliseconds. */
@@ -18,11 +19,19 @@ export function canHint(table: Table | null, latest: boolean): table is Table {
   return table !== null && latest && table.legal.length > 0;
 }
 
-/** The bot's move for you now, or null when it isn't your move. Only a move the view lists is ever suggested. */
-export function hintOf(table: Table | null, latest: boolean): Action | null {
-  if (!canHint(table, latest)) return null;
-  const action = chooseAction(table);
-  if (action === null) return null;
-  const key = moveKey(action);
-  return table.legal.some((a) => moveKey(a) === key) ? action : null;
+/**
+ * Asks `thinker` for the bot's move for you now; `done` gets it, or null when it isn't your move. Only a move the view
+ * lists is ever suggested.
+ */
+export function askHint(
+  table: Table | null,
+  latest: boolean,
+  thinker: Thinker,
+  done: (action: Action | null) => void,
+): void {
+  if (!canHint(table, latest)) return done(null);
+  thinker.think(table, (action) => {
+    const key = action === null ? null : moveKey(action);
+    done(table.legal.some((a) => moveKey(a) === key) ? action : null);
+  });
 }

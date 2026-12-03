@@ -121,6 +121,21 @@ test("a thread whose bot failed to think logs why and answers no move", () => {
   assert.ok(logs.some((line) => line.includes("boom")));
 });
 
+test("a view that can't be sent is thought through inline, and the thread stays", () => {
+  const { threads, thinker, logs } = setUp(1);
+  const thread = threads[0];
+  if (thread === undefined) throw new Error("one thread");
+  thread.post = () => {
+    throw new Error("could not be cloned");
+  };
+  const view = firstView();
+  const { got, done } = answers();
+  thinker.think(view, done);
+  assert.deepEqual(got, [chooseAction(view)]);
+  assert.equal(thinker.threads, 1);
+  assert.ok(logs.some((line) => line.includes("could not be cloned")));
+});
+
 test("stopping ends every thread, and later views are thought through inline", () => {
   const { threads, thinker } = setUp(2);
   thinker.stop();

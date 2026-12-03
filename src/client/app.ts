@@ -5,12 +5,13 @@
 import type { GameId, Options, SeatView } from "../engine/games.ts";
 import { PACING } from "../host/pacing.ts";
 import { Rooms } from "../host/rooms.ts";
-import { cryptoRandomness, inlineThinker, realTimers } from "../host/sources.ts";
+import { cryptoRandomness, realTimers } from "../host/sources.ts";
 import type { KeyValue } from "./net/local-store.ts";
 import { LocalStore } from "./net/local-store.ts";
 import { LocalTransport } from "./net/local-transport.ts";
 import { SocketTransport } from "./net/socket-transport.ts";
 import { timerLater } from "./net/transport.ts";
+import { pageThinker } from "./web/bot-thread.ts";
 import { Banners } from "./screens/banners.ts";
 import type { GameActions } from "./screens/game-screen.ts";
 import { GameScreen } from "./screens/game-screen.ts";
@@ -63,6 +64,8 @@ export class App {
   readonly #banners: Banners;
   readonly #picker: DominoPicker;
   readonly #tint = new StatusTint(document);
+  /** Where the solo room's bots and the Hint think: the page's bot worker (R-043). */
+  readonly #thinker = pageThinker(() => {});
   #mode: Mode = "home";
   #solo: Play | null = null;
   #online: Play | null = null;
@@ -73,7 +76,7 @@ export class App {
     this.#prefs = new DevicePrefs(storage, document.documentElement);
     this.#sounds = new Sounds(storage, FILES, pageOutput(window, ONSET_BY_URL));
     const layers = new Layers(document);
-    this.#game = new GameScreen(root, this.#gameActions(site), this.#sounds, layers);
+    this.#game = new GameScreen(root, this.#gameActions(site), this.#sounds, layers, this.#thinker);
     this.#home = new HomeScreen(
       root,
       {
@@ -180,7 +183,7 @@ export class App {
     if (this.#solo !== null) return this.#solo;
     const store = new LocalStore(this.#storage, SOLO_ROOM);
     const deps = { timers: realTimers, random: cryptoRandomness, pacing: PACING, store, log: () => {} };
-    const rooms = new Rooms({ ...deps, thinker: inlineThinker });
+    const rooms = new Rooms({ ...deps, thinker: this.#thinker });
     rooms.restore(store.load());
     this.#solo = this.#play(new LocalTransport(rooms), SOLO_SEAT, "solo");
     return this.#solo;
