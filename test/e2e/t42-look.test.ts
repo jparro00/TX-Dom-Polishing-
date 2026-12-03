@@ -7,7 +7,7 @@ import type { TestContext } from "node:test";
 import { test } from "node:test";
 import type { Page } from "playwright";
 import type { Phone } from "./phone.ts";
-import { fingerTap, readTable, shotsOnFailure, waitUntil, WAIT_MS } from "./phone.ts";
+import { fingerTap, shotsOnFailure, waitUntil, WAIT_MS } from "./phone.ts";
 import { rigFor } from "./rig.ts";
 import { playUntil, soloGame } from "./solo.ts";
 
@@ -70,13 +70,14 @@ async function checkLook(phones: Phone[]): Promise<void> {
   );
   const page = player.phone.page;
 
-  await playUntil(player, "the trump choice card", async () => (await readTable(page)).head === "Choose trump");
+  await playUntil(player, "the trump choice card", async (table) => table.head === "Choose trump");
   assert.equal(await suitFace(page, ".panel .btn.pip"), MIDNIGHT, "the trump choice card's suits");
 
-  await playUntil(player, "a turn with trump and a lead shown", async () => {
-    const table = await readTable(page);
-    return table.head === null && table.myTurn && (await suitFace(page, ".lead .mark")) !== null;
-  });
+  await playUntil(
+    player,
+    "a turn with trump and a lead shown",
+    async (table) => table.head === null && table.myTurn && (await suitFace(page, ".lead .mark")) !== null,
+  );
   assert.equal(await suitFace(page, ".trump .mark"), MIDNIGHT, "the TRUMP marker");
   assert.equal(await suitFace(page, ".lead .mark"), MIDNIGHT, "the LEAD box");
 

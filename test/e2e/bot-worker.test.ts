@@ -7,7 +7,7 @@ import type { TestContext } from "node:test";
 import { test } from "node:test";
 import type { Page } from "playwright";
 import type { Phone } from "./phone.ts";
-import { fingerTap, handTiles, readTable, shotsOnFailure, waitUntil, WAIT_MS } from "./phone.ts";
+import { fingerTap, handTiles, shotsOnFailure, waitUntil, WAIT_MS } from "./phone.ts";
 import { rigFor } from "./rig.ts";
 import { playUntil, soloGame, untilFullTurn } from "./solo.ts";
 
@@ -48,7 +48,7 @@ async function checkWorker(phones: Phone[]): Promise<void> {
   await fingerTap(page, page.getByRole("button", { name: "Hint" }));
   await waitUntil("the hint's mark", WAIT_MS, async () => (await page.locator(".tile.hint").count()) === 1);
 
-  await playUntil(player, "the third trick of a hand", async () => handTiles(await readTable(page)).length <= 4);
+  await playUntil(player, "the third trick of a hand", async (table) => handTiles(table).length <= 4);
   const tasks = await longTasks(page);
   const longest = Math.max(0, ...tasks);
   assert.ok(longest < LONGEST_TASK_MS, `a task held the page for ${longest} ms (long tasks: ${tasks.join(", ")})`);

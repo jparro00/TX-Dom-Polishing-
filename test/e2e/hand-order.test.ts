@@ -28,7 +28,7 @@ async function checkDrag(phones: Phone[]): Promise<void> {
   const player = await soloGame(rig(), phones);
   const page = player.phone.page;
 
-  await playUntil(player, "your bid", async () => (await readTable(page)).head?.startsWith("Your bid") ?? false);
+  await playUntil(player, "your bid", async (table) => table.head?.startsWith("Your bid") ?? false);
   const dealt = await hand(page);
   assert.equal(dealt.length, 7);
   const first = dealt[0];
