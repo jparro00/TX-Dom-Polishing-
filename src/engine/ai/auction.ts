@@ -249,7 +249,7 @@ export function auctionBid(model: ChanceModel, view: SeatView): Bid | null {
   const overPartner = standing?.seat === partnerOf(view.seat);
   for (const action of view.legal) {
     if (action.type !== "bid") continue;
-    if (overPartner && chanceOf(weighing.mine, action.bid) < CONFIDENT) continue;
+    if (overPartner && view.partnerBot !== true && chanceOf(weighing.mine, action.bid) < CONFIDENT) continue;
     const marks = expectedMarks(weighing, { seat: view.seat, bid: action.bid });
     if (marks > most + 1e-9) {
       chosen = action.bid;
