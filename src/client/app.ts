@@ -5,7 +5,7 @@
 import type { GameId, Options, SeatView } from "../engine/games.ts";
 import { PACING } from "../host/pacing.ts";
 import { Rooms } from "../host/rooms.ts";
-import { cryptoRandomness, realTimers } from "../host/sources.ts";
+import { cryptoRandomness, inlineThinker, realTimers } from "../host/sources.ts";
 import type { KeyValue } from "./net/local-store.ts";
 import { LocalStore } from "./net/local-store.ts";
 import { LocalTransport } from "./net/local-transport.ts";
@@ -179,7 +179,8 @@ export class App {
   #soloPlay(): Play {
     if (this.#solo !== null) return this.#solo;
     const store = new LocalStore(this.#storage, SOLO_ROOM);
-    const rooms = new Rooms({ timers: realTimers, random: cryptoRandomness, pacing: PACING, store, log: () => {} });
+    const deps = { timers: realTimers, random: cryptoRandomness, pacing: PACING, store, log: () => {} };
+    const rooms = new Rooms({ ...deps, thinker: inlineThinker });
     rooms.restore(store.load());
     this.#solo = this.#play(new LocalTransport(rooms), SOLO_SEAT, "solo");
     return this.#solo;

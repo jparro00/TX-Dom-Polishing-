@@ -15,7 +15,8 @@ import type { Session } from "../../../src/host/rooms.ts";
 import { Rooms } from "../../../src/host/rooms.ts";
 import type { RoomRecord } from "../../../src/host/room-record.ts";
 import { fromSaved, toSaved } from "../../../src/host/saved.ts";
-import type { Cancel, Randomness, RoomStore, Timers } from "../../../src/host/sources.ts";
+import type { Cancel, Randomness, RoomStore, Thinker, Timers } from "../../../src/host/sources.ts";
+import { inlineThinker } from "../../../src/host/sources.ts";
 import { Inbox } from "../inbox.ts";
 
 interface Timer {
@@ -194,14 +195,14 @@ export interface Table {
 
 /**
  * A host with fresh doubles; pass `store` to start it from the rooms an earlier host saved, as after a restart, and
- * `startAt` for the time it starts at.
+ * `startAt` for the time it starts at, and `thinker` for where its bots think (at once, on the test's thread, by default).
  */
-export function table(store = new MemoryStore(), startAt = 0): Table {
+export function table(store = new MemoryStore(), startAt = 0, thinker: Thinker = inlineThinker): Table {
   const clock = new FakeClock(startAt);
   const random = new CountingRandomness();
   const logs: string[] = [];
   const log = (line: string): void => void logs.push(line);
-  const rooms = new Rooms({ timers: clock, random, pacing: PACING, store, log });
+  const rooms = new Rooms({ timers: clock, random, pacing: PACING, store, log, thinker });
   rooms.restore([...store.records.values()]);
   return { clock, random, store, rooms, logs };
 }
