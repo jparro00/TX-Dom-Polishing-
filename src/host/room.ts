@@ -19,6 +19,7 @@ import {
   hasPlayers,
   movePlayer,
   openSeat,
+  partnerIsBot,
   phaseOf,
   playerAt,
   readyToDeal,
@@ -290,7 +291,9 @@ export class Room {
     this.#stopThinking();
     const thinking: Thinking = { match, seat, answer: undefined, cancel: () => {} };
     this.#thinking = thinking;
-    thinking.cancel = this.#deps.thinker.think(viewOf(match, seat), (action) => {
+    const view = viewOf(match, seat);
+    const told = partnerIsBot(this.#rec, seat) ? { ...view, partnerBot: true } : view;
+    thinking.cancel = this.#deps.thinker.think(told, (action) => {
       if (this.#thinking !== thinking) return;
       thinking.answer = action;
       this.#botMove();

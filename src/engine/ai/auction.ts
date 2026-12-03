@@ -7,7 +7,10 @@
 // or the pass, worth most to its team. So it opens and competes when the hand is worth it, raises when the higher
 // level is nearly as safe and shuts out the other side, bids 84 on a hand that takes every trick, and Nello on a hand
 // that loses them all. Its partner's bid it counts on making at least half the time, and it bids over it only on a
-// hand that makes its own bid with confidence (R-050). Seeded from the view: no clock, no Math.random.
+// hand that makes its own bid with confidence (R-050). When the partner is a bot too (R-060), it reads the partner's
+// bid or pass exactly: a deal fits only if this same bidding, in the partner's seat with the deal's hand for the
+// partner and the auction as the partner saw it, would have done what the partner did. A human partner's bids are
+// read as before. Seeded from the view: no clock, no Math.random.
 
 import type { Contract } from "../core/contract.ts";
 import { trumpContracts } from "../core/contract.ts";
@@ -15,10 +18,13 @@ import type { RngState } from "../rng.ts";
 import { seedRng, shuffle } from "../rng.ts";
 import type { Seat } from "../seats.ts";
 import { nextSeat } from "../seats.ts";
+import type { Tile } from "../tiles.ts";
+import { byHighFirst } from "../tiles.ts";
 import type { Bid } from "../t42/bidding.ts";
-import { nelloChoices } from "../t42/bidding.ts";
+import { bidChoices, nelloChoices } from "../t42/bidding.ts";
 import { followMeChoices } from "../t42/options.ts";
 import { T42 } from "../t42/ruleset.ts";
+import type { Action, BidEntry } from "../t42/state.ts";
 import type { SeatView } from "../t42/view.ts";
 import type { ChanceModel, PartnerSaid } from "./chances.ts";
 import { bestChances, chancesWith } from "./chances.ts";
@@ -34,6 +40,11 @@ const EVEN = 0.5;
  * partner's bid is the team's, and taking it away on a gamble costs the team more than letting the partner play.
  */
 const CONFIDENT = 0.7;
+/**
+ * The weight of a deal in which a bot partner's bidding, given the deal's hand, would not have done what the partner
+ * did (R-060): small, not zero, so that a sampling that finds no fitting hand still has deals to weigh.
+ */
+const MISFIT = 0.001;
 
 /** A hand's chance of making each points level (index 0 = 30, last = 42 and every trick), and a Nello. */
 export interface Outlook {
@@ -79,21 +90,49 @@ interface Standing {
 /** One deal of the other hands: each other seat's outlook. */
 type Deal = ReadonlyMap<Seat, Outlook>;
 
+/** A deal with the tiles behind it, which a bot partner's exact read needs (R-060). */
+interface Dealt {
+  readonly outlooks: Deal;
+  readonly hands: ReadonlyMap<Seat, readonly Tile[]>;
+}
+
+function sameBid(a: Bid | null, b: Bid | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.points === b.points && a.marks === b.marks && a.nello === b.nello;
+}
+
+/**
+ * The view the seat of `view.bids[index]` had when it spoke, holding `hand`: the auction before its turn and the bids
+ * it could make. It reads its own partner plainly, as one level of reading each other is enough (R-060).
+ */
+function viewWhenSpoke(view: SeatView, index: number, hand: readonly Tile[]): SeatView {
+  const bids = view.bids.slice(0, index);
+  const seat = view.bids[index]?.seat ?? view.seat;
+  const high = bids.reduce<BidEntry | null>((top, entry) => (entry.bid === null ? top : entry), null);
+  const legal: Action[] = [...bidChoices(T42, high?.bid ?? null).map((bid) => ({ type: "bid", bid }) as const)];
+  return { ...view, seat, turn: seat, hand, bids, high, legal: [...legal, { type: "pass" }], partnerBot: false };
+}
+
 /**
  * How well a deal fits what each seat that has spoken did, as the weight it gets: a seat that bid is as likely to
  * hold its hand as the hand is to make the bid, and a seat that passed as likely as the hand is to miss the next one.
- * A weight rather than a yes or no, so a rare bid (a Nello) still finds the few deals that fit it.
+ * A weight rather than a yes or no, so a rare bid (a Nello) still finds the few deals that fit it. A bot partner's
+ * entry is read exactly (R-060): the deal fits when this bidding, with the deal's hand in the partner's seat, does
+ * what the partner did.
  */
-function fitOf(view: SeatView, deal: Deal): number {
+function fitOf(model: ChanceModel, view: SeatView, dealt: Dealt): number {
   let high: Bid | null = null;
   let weight = 1;
-  for (const entry of view.bids) {
-    const outlook = deal.get(entry.seat);
-    if (outlook !== undefined) {
+  view.bids.forEach((entry, index) => {
+    const outlook = dealt.outlooks.get(entry.seat);
+    const hand = dealt.hands.get(entry.seat);
+    if (view.partnerBot === true && entry.seat === partnerOf(view.seat) && hand !== undefined) {
+      weight *= sameBid(auctionBid(model, viewWhenSpoke(view, index, hand)), entry.bid) ? 1 : MISFIT;
+    } else if (outlook !== undefined) {
       weight *= entry.bid === null ? 1 - chanceOf(outlook, nextBid(high)) : chanceOf(outlook, entry.bid);
     }
     if (entry.bid !== null) high = entry.bid;
-  }
+  });
   return weight;
 }
 
@@ -162,17 +201,18 @@ function expectedMarks(weighing: Weighing, standing: Standing | null): number {
   return weight > 0 ? total / weight : 0;
 }
 
-function dealsOf(view: SeatView, model: ChanceModel, choices: Choices): Deal[] {
+function dealsOf(view: SeatView, model: ChanceModel, choices: Choices): Dealt[] {
   const unseen = T42.tiles.filter((t) => !view.hand.includes(t));
   const others = [1, 2, 3].map((n) => ((view.seat + n) % 4) as Seat);
   let rng: RngState = seedRng(seedOf(view));
-  const deals: Deal[] = [];
+  const deals: Dealt[] = [];
   for (let d = 0; d < AUCTION_DEALS; d++) {
     const [tiles, after] = shuffle(unseen, rng);
     rng = after;
-    deals.push(
-      new Map(others.map((s, i) => [s, outlookOf(model, maskOf(tiles.slice(7 * i, 7 * i + 7)), choices, "nothing")])),
-    );
+    // Sorted as the engine deals them, so a partner's simulated view matches its real one tile for tile (seedOf).
+    const hands = new Map(others.map((s, i) => [s, tiles.slice(7 * i, 7 * i + 7).sort(byHighFirst)]));
+    const outlooks = new Map(others.map((s) => [s, outlookOf(model, maskOf(hands.get(s) ?? []), choices, "nothing")]));
+    deals.push({ outlooks, hands });
   }
   return deals;
 }
@@ -195,13 +235,13 @@ export function partnerSaid(view: SeatView): PartnerSaid {
  */
 export function auctionBid(model: ChanceModel, view: SeatView): Bid | null {
   const choices = choicesOf(view);
-  const deals = dealsOf(view, model, choices);
+  const dealt = dealsOf(view, model, choices);
   const weighing: Weighing = {
     view,
     mine: outlookOf(model, maskOf(view.hand), choices, partnerSaid(view)),
     later: laterSeats(view),
-    deals,
-    fits: deals.map((deal) => fitOf(view, deal)),
+    deals: dealt.map((deal) => deal.outlooks),
+    fits: dealt.map((deal) => fitOf(model, view, deal)),
   };
   let chosen: Bid | null = null;
   const standing = view.high?.bid ? { seat: view.high.seat, bid: view.high.bid } : null;
