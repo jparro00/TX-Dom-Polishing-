@@ -66,10 +66,11 @@ const BARE_OFF: readonly Tile[] = ["66", "65", "64", "63", "62", "61", "54"];
 
 test("32 can't lose a ten-count trick, and 33 is about as easy as 32", () => {
   // Losing the bare 5-4 to the double-five gives the other side 11 (the trick and the five-five's ten): 31 survives
-  // that, 32 doesn't; 33 fails on almost the same losses.
+  // that, 32 doesn't; 33 fails on almost the same losses. (Most of what 33 is below 32 is the calibration's step a
+  // level, about 0.035 here: in real play each higher bid is made a little less often.)
   const at = (n: number): number => chance(BARE_OFF, bid(n));
   assert.ok(at(31) - at(32) > 0.08, `31 ${at(31)}, 32 ${at(32)}`);
-  assert.ok(Math.abs(at(32) - at(33)) < 0.03, `32 ${at(32)}, 33 ${at(33)}`);
+  assert.ok(Math.abs(at(32) - at(33)) < 0.05, `32 ${at(32)}, 33 ${at(33)}`);
   const opening = bidOf(biddingView(BARE_OFF, []));
   assert.ok(opening !== null && opening.marks === 1 && !opening.nello, JSON.stringify(opening));
 });
