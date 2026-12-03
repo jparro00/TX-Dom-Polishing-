@@ -13,6 +13,9 @@ import { playUntil, soloGame } from "./solo.ts";
 
 const rig = rigFor([42, 0, 0, 1]);
 
+/** The bid slider's step the player bids at: eleven above the lowest bid it offers, or its top. */
+const HIGH_BID_STEP = 11;
+
 /** Midnight's face (dominoes.ts FACES.black) and Vintage's (FACES.cream), as the browser gives a fill. */
 const MIDNIGHT = "rgb(11, 11, 12)";
 const VINTAGE = "rgb(253, 230, 167)";
@@ -55,10 +58,16 @@ async function pickStyle(page: Page, name: string): Promise<void> {
 }
 
 async function checkLook(phones: Phone[]): Promise<void> {
-  const player = await soloGame(rig(), phones, async (page) => {
-    await page.evaluate((look: string) => localStorage.setItem("tx42.dominoes", look), MIDNIGHT_LOOK);
-    await page.reload();
-  });
+  // A high bid wins the auction, so the trump choice comes however the bots' bidding goes.
+  const player = await soloGame(
+    rig(),
+    phones,
+    async (page) => {
+      await page.evaluate((look: string) => localStorage.setItem("tx42.dominoes", look), MIDNIGHT_LOOK);
+      await page.reload();
+    },
+    { bidStep: HIGH_BID_STEP },
+  );
   const page = player.phone.page;
 
   await playUntil(player, "the trump choice card", async () => (await readTable(page)).head === "Choose trump");

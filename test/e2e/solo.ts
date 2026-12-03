@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import type { Phone, TileSpot } from "./phone.ts";
 import { handTiles, openPhone, readTable, tapOnHome } from "./phone.ts";
+import type { Script } from "./player.ts";
 import { Player } from "./player.ts";
 import type { Rig } from "./rig.ts";
 
@@ -13,9 +14,14 @@ const STEPS = 400;
 
 /**
  * Opens a phone on the rig's server (added to `phones`, for screenshots on failure), runs `prepare` on the page if
- * given, then starts a new single-player game and returns its player.
+ * given, then starts a new single-player game and returns its player, playing by `script`.
  */
-export async function soloGame(rig: Rig, phones: Phone[], prepare?: (page: Page) => Promise<void>): Promise<Player> {
+export async function soloGame(
+  rig: Rig,
+  phones: Phone[],
+  prepare?: (page: Page) => Promise<void>,
+  script: Script = {},
+): Promise<Player> {
   const phone = await openPhone(rig.browser, "390x844", {
     width: 390,
     height: 844,
@@ -26,7 +32,7 @@ export async function soloGame(rig: Rig, phones: Phone[], prepare?: (page: Page)
   if (prepare !== undefined) await prepare(page);
   await tapOnHome(page.getByRole("button", { name: "New Game" }));
   await tapOnHome(page.locator(".sheet button", { hasText: "Start" }));
-  return new Player(phone);
+  return new Player(phone, script);
 }
 
 /** Steps the player until `reached` holds before its next step; fails if it never does. */
