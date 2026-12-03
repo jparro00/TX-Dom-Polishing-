@@ -5,6 +5,7 @@
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import type { Log } from "../host/sources.ts";
+import { realTimers } from "../host/sources.ts";
 import type { BotReply, BotThread } from "../host/threads.ts";
 import { ThreadThinker } from "../host/threads.ts";
 
@@ -48,5 +49,5 @@ export function botThreads(log: Log, count = threadCount()): ThreadThinker {
       log(`a bot thread could not start: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
-  return new ThreadThinker(threads, log);
+  return new ThreadThinker(threads, log, realTimers);
 }

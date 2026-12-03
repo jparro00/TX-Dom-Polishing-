@@ -3,6 +3,7 @@
 // bundle, as in tests, or a browser that refuses it) or dies, bots think on the page's own thread as before.
 
 import type { Log } from "../../host/sources.ts";
+import { realTimers } from "../../host/sources.ts";
 import type { BotReply, BotThread } from "../../host/threads.ts";
 import { ThreadThinker } from "../../host/threads.ts";
 
@@ -12,21 +13,24 @@ declare const BOT_WORKER_SOURCE: string | undefined;
 function webWorker(source: string): BotThread {
   const worker = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
   let stopped = false;
+  const stop = (): void => {
+    stopped = true;
+    worker.terminate();
+  };
   return {
     post: (ask) => worker.postMessage(ask),
     listen(reply, failed) {
+      // Either ends the worker: what it still answers would find nothing waiting.
+      const fail = (why: string): void => {
+        if (stopped) return;
+        stop();
+        failed(why);
+      };
       worker.addEventListener("message", (event: MessageEvent<BotReply>) => reply(event.data));
-      worker.addEventListener("error", (event) => {
-        if (!stopped) failed(event.message || "the bot worker failed");
-      });
-      worker.addEventListener("messageerror", () => {
-        if (!stopped) failed("a reply from the bot worker could not be read");
-      });
+      worker.addEventListener("error", (event) => fail(event.message || "the bot worker failed"));
+      worker.addEventListener("messageerror", () => fail("a reply from the bot worker could not be read"));
     },
-    stop() {
-      stopped = true;
-      worker.terminate();
-    },
+    stop,
   };
 }
 
@@ -40,5 +44,5 @@ export function pageThinker(log: Log): ThreadThinker {
       log(`the bot worker could not start: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
-  return new ThreadThinker(threads, log);
+  return new ThreadThinker(threads, log, realTimers);
 }

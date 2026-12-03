@@ -62,6 +62,8 @@ export class GameScreen implements Screen {
   readonly #settings: SettingsSheet;
   /** Where the Hint's bot thinks. */
   readonly #thinker: Thinker;
+  /** A Hint is being thought out. */
+  #hinting = false;
   #hintTimer: ReturnType<typeof setTimeout> | undefined;
   readonly #probe = el("div", "insetProbe");
   readonly #watch = new ScreenWatch();
@@ -205,8 +207,12 @@ export class GameScreen implements Screen {
    * thought, if the table is still the one it was asked for.
    */
   #hint(): void {
+    // One at a time: each is a long think in a hand's first tricks, ahead of the bots' own on the one worker.
+    if (this.#hinting) return;
+    this.#hinting = true;
     const table = this.#table;
     askHint(table, this.#latest, this.#thinker, (action) => {
+      this.#hinting = false;
       if (action !== null && this.#table === table && this.#latest) this.#mark(action);
     });
   }

@@ -5,7 +5,7 @@
 
 import { chooseAction } from "../engine/ai/bot.ts";
 import type { Action, SeatView } from "../engine/games.ts";
-import type { Cancel, Log, Thinker } from "./sources.ts";
+import type { Cancel, Log, Thinker, Timers } from "./sources.ts";
 
 /** What a thread is sent: a view to answer, numbered so the answer finds its way back. */
 export interface BotAsk {
@@ -38,20 +38,29 @@ export interface BotThread {
   stop(): void;
 }
 
-/** How to stop one think, wherever it is sent: it moves with the view when a thread fails. */
-interface Ticket {
-  cancel: Cancel;
-}
+/**
+ * How long a thread may take to answer before it is taken for dead (a browser can end a worker without a word): far
+ * longer than the longest think on a slow phone, a few seconds.
+ */
+export const ANSWER_DEADLINE_MS = 60_000;
 
+/** One think, wherever it is sent: a cancel marks it, and the mark moves with it when a thread fails. */
 interface Open {
   readonly view: SeatView;
   readonly done: (action: Action | null) => void;
-  readonly ticket: Ticket;
+  cancelled: boolean;
+}
+
+/** A think sent to a thread, with the deadline for its answer. */
+interface Sent {
+  readonly open: Open;
+  readonly deadline: Cancel;
 }
 
 interface Lane {
   readonly thread: BotThread;
-  readonly open: Map<number, Open>;
+  /** What the thread is working on, cancelled thinks too: a thread can't stop a think, so it is busy till it answers. */
+  readonly open: Map<number, Sent>;
   alive: boolean;
 }
 
@@ -59,13 +68,15 @@ interface Lane {
 export class ThreadThinker implements Thinker {
   readonly #lanes: Lane[];
   readonly #log: Log;
+  readonly #timers: Timers;
   #next = 0;
 
-  constructor(threads: readonly BotThread[], log: Log) {
+  constructor(threads: readonly BotThread[], log: Log, timers: Timers) {
     this.#log = log;
+    this.#timers = timers;
     this.#lanes = threads.map((thread) => ({
       thread,
-      open: new Map<number, Open>(),
+      open: new Map<number, Sent>(),
       alive: true,
     }));
     for (const lane of this.#lanes)
@@ -81,40 +92,54 @@ export class ThreadThinker implements Thinker {
   }
 
   think(view: SeatView, done: (action: Action | null) => void): Cancel {
-    const ticket: Ticket = { cancel: () => {} };
-    this.#send({ view, done, ticket });
-    return () => ticket.cancel();
+    const open: Open = { view, done, cancelled: false };
+    this.#send(open);
+    return () => {
+      open.cancelled = true;
+    };
   }
 
   /** Sends a view to the freest thread, or thinks it through inline when no thread is left or it can't be sent. */
   #send(open: Open): void {
-    open.ticket.cancel = () => {};
     const lane = this.#freest();
     if (lane === null) return this.#inline(open);
     const id = ++this.#next;
-    lane.open.set(id, open);
-    open.ticket.cancel = () => void lane.open.delete(id);
     try {
       lane.thread.post({ id, view: open.view });
     } catch (err) {
-      lane.open.delete(id);
-      open.ticket.cancel = () => {};
       this.#log(`a view could not be sent to a bot thread: ${err instanceof Error ? err.message : String(err)}`);
-      this.#inline(open);
+      return this.#inline(open);
     }
+    const deadline = this.#timers.after(ANSWER_DEADLINE_MS, () => this.#overdue(lane));
+    lane.open.set(id, { open, deadline });
   }
 
   #inline(open: Open): void {
-    this.#answer(answerAsk({ id: 0, view: open.view }), open.done);
+    this.#answer(answerAsk({ id: 0, view: open.view }), open);
   }
 
   /** Ends every thread; later views are thought through inline. */
   stop(): void {
     for (const lane of this.#lanes) {
       lane.alive = false;
-      lane.open.clear();
+      this.#clear(lane);
       lane.thread.stop();
     }
+  }
+
+  /** Takes every think off a lane, with its deadline; gives those not cancelled. */
+  #clear(lane: Lane): Open[] {
+    const sent = [...lane.open.values()];
+    lane.open.clear();
+    for (const each of sent) each.deadline();
+    return sent.map((each) => each.open).filter((open) => !open.cancelled);
+  }
+
+  /** A thread that has not answered in time is ended and taken for dead. */
+  #overdue(lane: Lane): void {
+    if (!lane.alive) return;
+    lane.thread.stop();
+    this.#failed(lane, `no answer in ${ANSWER_DEADLINE_MS / 1000} s`);
   }
 
   #freest(): Lane | null {
@@ -123,26 +148,24 @@ export class ThreadThinker implements Thinker {
     return best;
   }
 
-  #answer(reply: BotReply, done: (action: Action | null) => void): void {
-    if ("failed" in reply) {
-      this.#log(`a bot failed to think: ${reply.failed}`);
-      done(null);
-    } else done(reply.action);
+  #answer(reply: BotReply, open: Open): void {
+    if ("failed" in reply) this.#log(`a bot failed to think: ${reply.failed}`);
+    if (open.cancelled) return;
+    open.done("failed" in reply ? null : reply.action);
   }
 
   #replied(lane: Lane, reply: BotReply): void {
-    const open = lane.open.get(reply.id);
-    if (open === undefined) return;
+    const sent = lane.open.get(reply.id);
+    if (sent === undefined) return;
     lane.open.delete(reply.id);
-    this.#answer(reply, open.done);
+    sent.deadline();
+    this.#answer(reply, sent.open);
   }
 
   #failed(lane: Lane, why: string): void {
     if (!lane.alive) return;
     lane.alive = false;
     this.#log(`a bot thread stopped: ${why}`);
-    const open = [...lane.open.values()];
-    lane.open.clear();
-    for (const each of open) this.#send(each);
+    for (const open of this.#clear(lane)) this.#send(open);
   }
 }

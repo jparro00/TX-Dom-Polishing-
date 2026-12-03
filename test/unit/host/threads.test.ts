@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { chooseAction } from "../../../src/engine/ai/bot.ts";
 import type { Action } from "../../../src/engine/games.ts";
 import type { BotAsk, BotReply, BotThread } from "../../../src/host/threads.ts";
-import { answerAsk, ThreadThinker } from "../../../src/host/threads.ts";
-import { firstView } from "./harness.ts";
+import { ANSWER_DEADLINE_MS, answerAsk, ThreadThinker } from "../../../src/host/threads.ts";
+import { FakeClock, firstView } from "./harness.ts";
 
 /** A thread that answers only when the test says so. */
 class FakeThread implements BotThread {
@@ -38,10 +38,11 @@ class FakeThread implements BotThread {
   }
 }
 
-function setUp(count: number): { threads: FakeThread[]; thinker: ThreadThinker; logs: string[] } {
+function setUp(count: number): { threads: FakeThread[]; thinker: ThreadThinker; logs: string[]; clock: FakeClock } {
   const threads = Array.from({ length: count }, () => new FakeThread());
   const logs: string[] = [];
-  return { threads, thinker: new ThreadThinker(threads, (line) => logs.push(line)), logs };
+  const clock = new FakeClock();
+  return { threads, thinker: new ThreadThinker(threads, (line) => logs.push(line), clock), logs, clock };
 }
 
 /** Collects what each think answers. */
@@ -106,7 +107,7 @@ test("with no thread left a bot thinks inline", () => {
   const { got, done } = answers();
   thinker.think(view, done);
   assert.deepEqual(got, [chooseAction(view)], "answered at once");
-  const none = new ThreadThinker([], () => {});
+  const none = new ThreadThinker([], () => {}, new FakeClock());
   none.think(view, done);
   assert.equal(got.length, 2);
 });
@@ -119,6 +120,49 @@ test("a thread whose bot failed to think logs why and answers no move", () => {
   threads[0]?.reply({ id, failed: "Error: boom" });
   assert.deepEqual(got, [null]);
   assert.ok(logs.some((line) => line.includes("boom")));
+});
+
+test("a cancelled think keeps its thread busy till it answers, and is not sent again when the thread dies", () => {
+  const { threads, thinker } = setUp(2);
+  const [first, second] = threads;
+  if (first === undefined || second === undefined) throw new Error("two threads");
+  const view = firstView();
+  const dropped = answers();
+  const kept = answers();
+  thinker.think(view, dropped.done)();
+  thinker.think(view, kept.done);
+  assert.deepEqual(
+    [first.asks.length, second.asks.length],
+    [1, 1],
+    "the cancelled think's thread still counts as busy",
+  );
+  first.die();
+  assert.equal(second.asks.length, 1, "nothing re-sent for the cancelled think");
+  second.answerAll();
+  assert.equal(kept.got.length, 1);
+  assert.deepEqual(dropped.got, []);
+});
+
+test("a thread with no answer by the deadline is ended, and its views are thought through elsewhere", () => {
+  const { threads, thinker, logs, clock } = setUp(1);
+  const view = firstView();
+  const { got, done } = answers();
+  thinker.think(view, done);
+  clock.advance(ANSWER_DEADLINE_MS - 1);
+  assert.deepEqual(got, []);
+  clock.advance(1);
+  assert.equal(threads[0]?.stopped, true);
+  assert.equal(thinker.threads, 0);
+  assert.deepEqual(got, [chooseAction(view)], "thought through inline, the only thread gone");
+  assert.ok(logs.some((line) => line.includes("no answer")));
+});
+
+test("an answer in time clears its deadline", () => {
+  const { threads, thinker, clock } = setUp(1);
+  thinker.think(firstView(), () => {});
+  threads[0]?.answerAll();
+  clock.advance(ANSWER_DEADLINE_MS * 2);
+  assert.equal(thinker.threads, 1);
 });
 
 test("a view that can't be sent is thought through inline, and the thread stays", () => {
