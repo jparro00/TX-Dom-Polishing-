@@ -141,6 +141,44 @@ test("a player who takes their seat back from a thinking bot gets the turn, and 
   assert.equal(back.view.turn, back.seat);
 });
 
+/** Plays `moves` turns, the players in `clients` taking theirs, and says per seat what its bot was told (R-060). */
+function partnerBotTold(
+  t: Table,
+  thinker: SlowThinker,
+  clients: readonly Client[],
+  moves: number,
+): Map<number, string> {
+  const from = thinker.asked.length;
+  for (let i = 0; i < moves; i++) {
+    if (clients.some((c) => c.takeTurn())) continue;
+    answer(thinker.latest);
+    t.clock.step();
+  }
+  const told = new Map<number, Set<boolean>>();
+  for (const { view } of thinker.asked.slice(from)) {
+    const seen = told.get(view.seat) ?? new Set<boolean>();
+    told.set(view.seat, seen.add("partnerBot" in view && view.partnerBot === true));
+  }
+  return new Map([...told].map(([seat, seen]) => [seat, [...seen].join("/")]));
+}
+
+test("a bot is told its partner is a bot only when nobody sits in the partner's seat, covered or not (R-060)", () => {
+  const thinker = new SlowThinker();
+  const { t, ann, bo } = startedForTwo(thinker);
+  const partner = (ann.seat + 2) % 4;
+  const other = [0, 1, 2, 3].find((s) => s !== ann.seat && s !== bo.seat && s !== partner) ?? -1;
+  assert.notEqual(bo.seat, partner, "Bo sits on the other side");
+  const before = partnerBotTold(t, thinker, [ann, bo], 60);
+  assert.equal(before.get(partner), "false", "Ann's partner bot: its partner is Ann");
+  assert.equal(before.get(other), "false", "Bo's partner bot: its partner is Bo");
+  assert.ok(!("partnerBot" in ann.view), "players are never told");
+  ann.drop();
+  t.clock.advance(PACING.graceMs);
+  const covered = partnerBotTold(t, thinker, [bo], 60);
+  assert.equal(covered.get(ann.seat), "true", "the bot covering Ann: its partner is a bot");
+  assert.equal(covered.get(partner), "false", "Ann's partner bot: the bids from Ann's seat were Ann's");
+});
+
 test("a bot that finds no move closes its own room, and the other rooms carry on", () => {
   const thinker = new SlowThinker();
   const t = table(undefined, 0, thinker);

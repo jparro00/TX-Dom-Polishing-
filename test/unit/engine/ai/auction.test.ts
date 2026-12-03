@@ -5,7 +5,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { auctionBid, auctionContract, chanceOf, choicesOf, outlookOf } from "../../../../src/engine/ai/auction.ts";
+import {
+  auctionBid,
+  auctionContract,
+  bidsAsItDid,
+  chanceOf,
+  choicesOf,
+  outlookOf,
+} from "../../../../src/engine/ai/auction.ts";
 import type { Contract } from "../../../../src/engine/core/contract.ts";
 import { isTrump } from "../../../../src/engine/core/contract.ts";
 import { nelloExposure } from "../../../../src/engine/ai/shape.ts";
@@ -130,6 +137,32 @@ test("a bid decision is the same every time and quick", () => {
   const start = performance.now();
   for (let i = 0; i < 20; i++) assert.deepEqual(auctionBid(MODEL, v), first);
   assert.ok((performance.now() - start) / 20 < 25, "under 25 ms a decision");
+});
+
+test("a bot partner's bid is read exactly: its own hand always fits what it did, a hand for 84 doesn't fit a pass", () => {
+  for (let n = 1; n <= 6; n++) {
+    let state = newGame(T42, DEFAULT_OPTIONS, testSeed(n)).state;
+    const opener = state.turn;
+    const hand = state.hands[opener] ?? [];
+    for (let i = 0; i < 2; i++) state = must(state, state.turn, chooseAction(view(state, state.turn)) ?? pass).state;
+    const mine: SeatView = { ...view(state, state.turn), partnerBot: true };
+    assert.ok(bidsAsItDid(MODEL, mine, 0, hand), `deal ${n}: the opener's own hand reproduces its move`);
+  }
+  const afterPasses = { ...biddingView(LOW, [pass, pass]), partnerBot: true };
+  assert.equal(bidsAsItDid(MODEL, afterPasses, 0, COVERED_OFF), false, "that hand opens 84");
+});
+
+test("a human partner's bids are read as before: the same bid whether or not the bot is told the partner is human", () => {
+  const b84: Action = { type: "bid", bid: bid(42, 2) };
+  for (const v of [biddingView(WEAK, [b84, pass]), biddingView(BARE_OFF, [points(30), pass])])
+    assert.deepEqual(auctionBid(MODEL, { ...v, partnerBot: false }), auctionBid(MODEL, v));
+});
+
+test("reading a bot partner exactly stays quick enough for a phone", () => {
+  const v: SeatView = { ...biddingView(BARE_OFF, [points(30), pass]), partnerBot: true };
+  const start = performance.now();
+  auctionBid(MODEL, v);
+  assert.ok(performance.now() - start < 1500, "under 1.5 s a decision");
 });
 
 test("the hand features match their plain definitions: trumps held, and Nello's exposure (shape.ts)", () => {

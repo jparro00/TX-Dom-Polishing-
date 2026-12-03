@@ -114,6 +114,15 @@ function viewWhenSpoke(view: SeatView, index: number, hand: readonly Tile[]): Se
 }
 
 /**
+ * Whether this bidding, holding `hand` in the seat of `view.bids[index]` with the auction as that seat saw it, does
+ * what that seat did (R-060). Exact when the seat spoke before this one; after it, the seat read this one with the
+ * same exact read, which this check leaves out.
+ */
+export function bidsAsItDid(model: ChanceModel, view: SeatView, index: number, hand: readonly Tile[]): boolean {
+  return sameBid(auctionBid(model, viewWhenSpoke(view, index, hand)), view.bids[index]?.bid ?? null);
+}
+
+/**
  * How well a deal fits what each seat that has spoken did, as the weight it gets: a seat that bid is as likely to
  * hold its hand as the hand is to make the bid, and a seat that passed as likely as the hand is to miss the next one.
  * A weight rather than a yes or no, so a rare bid (a Nello) still finds the few deals that fit it. A bot partner's
@@ -127,7 +136,7 @@ function fitOf(model: ChanceModel, view: SeatView, dealt: Dealt): number {
     const outlook = dealt.outlooks.get(entry.seat);
     const hand = dealt.hands.get(entry.seat);
     if (view.partnerBot === true && entry.seat === partnerOf(view.seat) && hand !== undefined) {
-      weight *= sameBid(auctionBid(model, viewWhenSpoke(view, index, hand)), entry.bid) ? 1 : MISFIT;
+      weight *= bidsAsItDid(model, view, index, hand) ? 1 : MISFIT;
     } else if (outlook !== undefined) {
       weight *= entry.bid === null ? 1 - chanceOf(outlook, nextBid(high)) : chanceOf(outlook, entry.bid);
     }
