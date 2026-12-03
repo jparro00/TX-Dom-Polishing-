@@ -115,16 +115,6 @@ export function botPlays(rec: RoomRecord, seat: Seat): boolean {
   return phaseOf(rec) === "playing" && (player === null || player.covered);
 }
 
-/**
- * `seat` has a partner and a bot plays it from an empty seat (R-060), so a bot in `seat` may read the partner's bids
- * as its own. A covered player counts as a human: the bids so far are theirs. False in a game without partners.
- */
-export function partnerIsBot(rec: RoomRecord, seat: Seat): boolean {
-  const ring = GAMES[rec.game].seatRing;
-  const partners = seatsOf(ring).filter((s) => s !== seat && ring.sideOf(s) === ring.sideOf(seat));
-  return partners.length > 0 && partners.every((s) => playerAt(rec, s) === null);
-}
-
 /** The next hand may be dealt: every connected player has seen the last one's result. */
 export function readyToDeal(rec: RoomRecord, connected: ReadonlySet<Seat>): boolean {
   return [...connected].every((seat) => rec.ready.includes(seat));

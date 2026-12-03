@@ -18,11 +18,6 @@ export type SeatView = Omit<GameState, "hands"> & {
   readonly handCounts: PerSeat<number>;
   /** Every move this seat may make now; empty when it isn't their move. */
   readonly legal: readonly Action[];
-  /**
-   * A bot plays this seat's partner (R-060), so a bot here may read the partner's bids with its own bidding. Set by
-   * whoever runs the bots (the host, the match tools); the engine never sets it, and players never see it.
-   */
-  readonly partnerBot?: boolean;
 };
 
 export function view(state: GameState, seat: Seat): SeatView {

@@ -194,11 +194,6 @@ function move(table: Table, spec: MatchSpec, view: SeatView): Action | null {
   return action;
 }
 
-/** A seat's view as a bot in a match gets it: every seat is a bot's, so a partner is always a bot (R-060). */
-function botView(view: SeatView): SeatView {
-  return view.game === "moon" ? view : { ...view, partnerBot: true };
-}
-
 /** Plays deal `deal`'s game to its end, and says whether A won it. */
 function playOne(table: Table, spec: MatchSpec, deal: number): boolean {
   const rules = GAMES[spec.game];
@@ -210,7 +205,7 @@ function playOne(table: Table, spec: MatchSpec, deal: number): boolean {
     const applied =
       state.phase === "handOver"
         ? rules.applyHost(state, { type: "nextHand", seed: [deal, state.handNo, 0x42, 1] })
-        : rules.apply(state, state.turn, move(table, spec, botView(rules.view(state, state.turn))));
+        : rules.apply(state, state.turn, move(table, spec, rules.view(state, state.turn)));
     if (!applied.ok) throw new Error(`deal ${deal}: ${applied.message}`);
     for (const event of applied.events) count(table, event);
     spec.onApplied?.(applied.state, applied.events);
