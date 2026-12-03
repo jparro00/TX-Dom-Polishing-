@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (57)
+## Active (58)
 
 ### Ai
 
@@ -46,6 +46,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "the auto sort is a little too fast, and it should put the sorting suit at the top (flip the domino). also before you build that I want your perspective on how we could allow flipping the dominoes manu..."
 - **R-055** A long press on one of your tiles, without moving it, lifts it up off the table and turns it end over end (the other end on top) right away, while it is still held. Once raised it can be moved along the hand like a drag; letting go puts it back down. A press that starts by moving is a drag and never turns the tile. _(changed 2026-12-02)_
   > "make the spin happen before I release instead. allow me to change the position of the domino once it is raised, just don't let me spin if I start by moving it"
+- **R-058** Custom's dot colours to pick from include the Original dominoes' pip colours (one to seven), shown first
+  > "Add the original domino colors in with the optional dots colors"
 
 ### Hand
 

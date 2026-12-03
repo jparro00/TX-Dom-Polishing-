@@ -343,6 +343,9 @@ feedback:
 - id: F-085
   date: 2026-12-02 17:19
   said: on desktop I want right click to rotate as well (just one click).
+- id: F-086
+  date: 2026-12-02 21:50
+  said: Add the original domino colors in with the optional dots colors
 requirements:
 - id: R-001
   status: active
@@ -1210,3 +1213,14 @@ requirements:
     feedback: F-085
     text: On desktop a right click on one of your tiles turns it end over end (the other end on top) in
       place, one click per turn, with no lift.
+- id: R-058
+  status: active
+  area: general
+  text: Custom's dot colours to pick from include the Original dominoes' pip colours (one to seven), shown
+    first
+  history:
+  - date: 2026-12-02 21:50
+    change: added
+    feedback: F-086
+    text: Custom's dot colours to pick from include the Original dominoes' pip colours (one to seven),
+      shown first
