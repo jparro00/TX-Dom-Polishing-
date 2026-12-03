@@ -17,7 +17,14 @@ import type { RoomRecord } from "../../../src/host/room-record.ts";
 import { fromSaved, toSaved } from "../../../src/host/saved.ts";
 import type { Cancel, Randomness, RoomStore, Thinker, Timers } from "../../../src/host/sources.ts";
 import { inlineThinker } from "../../../src/host/sources.ts";
+import { startMatch, viewOf } from "../../../src/host/match.ts";
 import { Inbox } from "../inbox.ts";
+
+/** The view of the seat to move first in a fresh game. */
+export function firstView(): SeatView {
+  const { match } = startMatch({ game: "t42", options: DEFAULT_OPTIONS, seed: [1, 2, 3, 4], firstEvent: 0 });
+  return viewOf(match, viewOf(match, 0).turn);
+}
 
 interface Timer {
   readonly at: number;
