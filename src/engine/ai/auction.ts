@@ -173,7 +173,7 @@ function holderChance(weighing: Weighing, deal: Deal, high: Standing): number {
   const { view, mine } = weighing;
   const holder = high.seat === view.seat ? mine : deal.get(high.seat);
   const dealt = holder === undefined ? 0 : chanceOf(holder, high.bid);
-  return high.seat === partnerOf(view.seat) ? Math.max(dealt, EVEN) : dealt;
+  return high.seat === partnerOf(view.seat) && view.partnerBot !== true ? Math.max(dealt, EVEN) : dealt;
 }
 
 /** The marks this seat's team expects in `deal` when the auction stands at `standing` after its move. */
