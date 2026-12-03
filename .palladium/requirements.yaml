@@ -360,6 +360,17 @@ feedback:
   said: One thing that would improve the bots is for them to use the bot algorithm for overbidding each
     other when bots are partners / Well 70% should still work with human players, right? / Build it. When
     testing it, put two bots using the new rules against bots using the old rules
+- id: F-091
+  date: 2026-12-03 18:57
+  said: update the requirement
+- id: F-092
+  date: 2026-12-03 18:57
+  said: 'then do the bones drawer fix  [relayed from his brother: "The idea was the top row was all of
+    the doubles, and then you follow the top row down until it gets to an elbow and then to the right,
+    so it''s kind of like either a straight line or sort of an L shape with the highest Trump''s at the
+    top and the lowest one at the bottom. Now you have the doubles on an angle so the bend in the elbow
+    is the highest Trump''s and it''s harder to read. Also, they do not highlight in the boneyard so it''s
+    harder to read which ones are Trump''s quickly."]'
 requirements:
 - id: R-001
   status: active
@@ -1271,10 +1282,12 @@ requirements:
 - id: R-060
   status: active
   area: bots
-  text: 'Texas 42 bot bidding: when a bot''s partner is also a bot, the bot reads its partner''s bids
-    and passes with the bots'' own bidding algorithm (would I have bid this in my partner''s seat?) instead
-    of the rough reading and the 70% rule; with a human partner it keeps today''s reading and the 70%
-    rule. Proven by a bot match of two bots using the new rules against two using the old rules'
+  text: 'Texas 42 bot bidding, tried and not shipped: a bot reading a bot partner''s bids with the bots''
+    own bidding (would I have bid this in my partner''s seat?), with or without the 70% rule between bot
+    partners, tied the old bots in matches of two new bots against two old (best variant 50.1% of 4000
+    games, 95% interval 49.2-51.0%) and costs about 0.2 s a bid, so the bots keep today''s reading and
+    the 70% rule for every partner. The variants stay in git history (81448ba, c5c114e, 7b2e579) to match
+    again'
   history:
   - date: 2026-12-03 16:37
     change: added
@@ -1283,3 +1296,27 @@ requirements:
       and passes with the bots'' own bidding algorithm (would I have bid this in my partner''s seat?)
       instead of the rough reading and the 70% rule; with a human partner it keeps today''s reading and
       the 70% rule. Proven by a bot match of two bots using the new rules against two using the old rules'
+  - date: 2026-12-03 18:57
+    change: changed
+    feedback: F-091
+    text: 'Texas 42 bot bidding, tried and not shipped: a bot reading a bot partner''s bids with the bots''
+      own bidding (would I have bid this in my partner''s seat?), with or without the 70% rule between
+      bot partners, tied the old bots in matches of two new bots against two old (best variant 50.1% of
+      4000 games, 95% interval 49.2-51.0%) and costs about 0.2 s a bid, so the bots keep today''s reading
+      and the 70% rule for every partner. The variants stay in git history (81448ba, c5c114e, 7b2e579)
+      to match again'
+- id: R-061
+  status: active
+  area: ui
+  text: 'The BONES drawer lays out the set as in John''s game: the doubles across the top row, highest
+    first, and under each double that suit''s tiles in trump order, down the column and then right along
+    its row (an L), so each suit reads highest to lowest. Once trump is named, trump tiles in the drawer
+    are highlighted like trumps in the hand (following the Highlight trumps option, R-024)'
+  history:
+  - date: 2026-12-03 18:57
+    change: added
+    feedback: F-092
+    text: 'The BONES drawer lays out the set as in John''s game: the doubles across the top row, highest
+      first, and under each double that suit''s tiles in trump order, down the column and then right along
+      its row (an L), so each suit reads highest to lowest. Once trump is named, trump tiles in the drawer
+      are highlighted like trumps in the hand (following the Highlight trumps option, R-024)'

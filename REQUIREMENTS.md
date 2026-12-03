@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (60)
+## Active (61)
 
 ### Ai
 
@@ -27,8 +27,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-042** Competent, efficient, strong bots in every game, not just fixes for the symptoms: bidding that weighs what each bid means (32 can't lose a ten count; 33 is about as easy as 32), 84 (a straight off versus the double to the off), Nello regular and doubles-catch-doubles; defence against each bid (against 84, save a double or an off to the double); partner play in 84 (save a domino to catch partner; save an off so it looks like partner could hold it); walkers (when a domino becomes a walker, making walkers by pulling a suit or waiting); tracking who played what to read hands and decide from what is left; no partner conventions: bots keep information hidden from the other team as long as possible (e.g. holding a blank-one keeps the other side guessing about ones instead of letting them throw off the double-one). Claude designs the approach. Tuned in tx-dom first, then brought to the fork _(clarified 2026-12-01)_
   > "No real partner conventions. It's more about changing the information that can be read about the game. For example, if somebody bids 84 their whole hand is basically set out there's nothing to do but ..."
-- **R-060** Texas 42 bot bidding: when a bot's partner is also a bot, the bot reads its partner's bids and passes with the bots' own bidding algorithm (would I have bid this in my partner's seat?) instead of the rough reading and the 70% rule; with a human partner it keeps today's reading and the 70% rule. Proven by a bot match of two bots using the new rules against two using the old rules
-  > "One thing that would improve the bots is for them to use the bot algorithm for overbidding each other when bots are partners / Well 70% should still work with human players, right? / Build it. When te..."
+- **R-060** Texas 42 bot bidding, tried and not shipped: a bot reading a bot partner's bids with the bots' own bidding (would I have bid this in my partner's seat?), with or without the 70% rule between bot partners, tied the old bots in matches of two new bots against two old (best variant 50.1% of 4000 games, 95% interval 49.2-51.0%) and costs about 0.2 s a bid, so the bots keep today's reading and the 70% rule for every partner. The variants stay in git history (81448ba, c5c114e, 7b2e579) to match again _(changed 2026-12-03)_
+  > "update the requirement"
 
 ### Client
 
@@ -181,3 +181,5 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "see screenshot from desktop where this scroll bar does nothing (scrolls a few pixels)"
 - **R-048** The lead and trump shown during play, and the trump choices on the trump selection screen, are drawn in the domino style the player has selected. _(clarified 2026-12-01)_
   > "I assume the R-048 will also apply to trump selection. just make sure it does"
+- **R-061** The BONES drawer lays out the set as in John's game: the doubles across the top row, highest first, and under each double that suit's tiles in trump order, down the column and then right along its row (an L), so each suit reads highest to lowest. Once trump is named, trump tiles in the drawer are highlighted like trumps in the hand (following the Highlight trumps option, R-024)
+  > "then do the bones drawer fix [relayed from his brother: "The idea was the top row was all of the doubles, and then you follow the top row down until it gets to an elbow and then to the right, so it's ..."
