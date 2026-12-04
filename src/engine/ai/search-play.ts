@@ -8,24 +8,36 @@
 // of search nodes: deals are solved in turn until it runs out, and a deal it cuts short is left out, never guessed.
 // The first two tricks of a hand get a far larger budget (R-059), since their deals are long and the opening lead
 // matters most; and a search that solved too few deals never overrules the old play.
+//
+// Not every consistent deal is equally likely (R-062): a deal where the other seats' bids and plays make sense is more
+// likely than one where they don't. So a decision draws a larger pool of consistent deals, weighs each by how well it
+// fits the auction (auction.ts auctionFitOf: a passer's hand that would have bid is unlikely) and the plays so far
+// (play-fit.ts: a seat that played what the old play would not have from its hand in the deal is less likely), and
+// solves the deals drawn from the pool by weight. Measured in tx-dom-ref/scratch/r062: 55.4% of 2,000 games against
+// the uniform deals.
 
-import type { Seed } from "../rng.ts";
-import { seedRng } from "../rng.ts";
+import { next, seedRng } from "../rng.ts";
 import { nextSeat } from "../seats.ts";
 import type { Tile } from "../tiles.ts";
 import type { Action } from "../t42/state.ts";
 import { rulesetOf } from "../t42/rulesets.ts";
 import type { SeatView } from "../t42/view.ts";
+import { auctionFitOf } from "./auction.ts";
+import type { ChanceModel } from "./chances.ts";
 import type { Deal } from "./deals.ts";
 import { consistentDeals } from "./deals.ts";
 import type { Knowledge } from "./knowledge.ts";
 import { know, onMyTeam, weBid } from "./knowledge.ts";
 import { callsForDouble, trumpPlay } from "./play.ts";
+import { playFitOf } from "./play-fit.ts";
 import type { Objective } from "./search/objective.ts";
 import type { Position } from "./search/position.ts";
 import { CompiledRules } from "./search/rules.ts";
 import type { MoveAnswer, Solved } from "./search/solver.ts";
 import { solveMoves } from "./search/solver.ts";
+import { T42_CHANCE_CALIBRATION } from "./t42/chance-calibration.ts";
+import { T42_CHANCE_CURVES } from "./t42/chance-curves.ts";
+import { seedOf } from "./view-seed.ts";
 
 /** Search nodes one decision may use, over all its deals: about 25 ms in Node on the reference machine. */
 export const NODE_BUDGET = 40_000;
@@ -48,17 +60,6 @@ export function budgetOf(view: SeatView): number {
 function objectiveOf(view: SeatView): Objective {
   const points = view.high?.bid?.points ?? 0;
   return points >= rulesetOf(view.game).allPoints ? { kind: "allTricks" } : { kind: "points", target: points };
-}
-
-/** A seed from everything the view shows this seat: its hand and the hand's public history. */
-export function seedOf(view: SeatView): Seed {
-  const text = JSON.stringify([view.seat, view.handNo, view.hand, view.bids, view.tricks, view.trick, view.marks]);
-  const words = [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b].map((basis) => {
-    let hash = basis;
-    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-    return hash >>> 0;
-  });
-  return [words[0] ?? 0, words[1] ?? 0, words[2] ?? 0, words[3] ?? 0];
 }
 
 /** The position of `deal` for the solver, with the view's trick, score and call. */
@@ -98,9 +99,58 @@ function solveDeal(solving: Solving, deal: Deal, doubleCalled: boolean, budget: 
   return solveMoves(positionFor(solving.view, deal, doubleCalled), solving.objective, budget, solving.rules);
 }
 
-/** The deals a decision looks at. */
-function dealsFor(view: SeatView, k: Knowledge): readonly Deal[] {
-  return consistentDeals(k, view, MOST_DEALS, seedRng(seedOf(view))).deals;
+/** The deals drawn for one decision (consistent with what the seat knows) before their fit picks the ones solved. */
+export const DEAL_POOL = 256;
+const T42_CHANCES: ChanceModel = { curves: T42_CHANCE_CURVES, calibration: T42_CHANCE_CALIBRATION };
+
+/** Each seat's tiles as dealt: its tiles in `deal` and the tiles it has played. */
+function dealtHands(view: SeatView, deal: Deal): Tile[][] {
+  const hands = deal.map((h) => [...h]);
+  for (const t of view.tricks) for (const p of t.plays) hands[p.seat]?.push(p.tile);
+  for (const p of view.trick) hands[p.seat]?.push(p.tile);
+  return hands;
+}
+
+/** How likely `deal` is (R-062): how well it fits the auction, times how well it fits the plays so far. */
+function fitOfDeal(view: SeatView, deal: Deal): number {
+  return auctionFitOf(T42_CHANCES, view, dealtHands(view, deal)) * playFitOf(view, deal);
+}
+
+/** One deal to solve and how much its answer counts. */
+interface Weighted {
+  readonly deal: Deal;
+  readonly weight: number;
+}
+
+/**
+ * `count` deals drawn from `pool` in proportion to `fits` (systematic resampling: evenly spaced points through the
+ * running total of the fits, from one random start); a deal drawn n times is solved once and counts n.
+ */
+function resample(pool: readonly Deal[], fits: readonly number[], total: number, r: number, count: number): Weighted[] {
+  const step = total / count;
+  let point = (r / 2 ** 32) * step;
+  const hits = new Map<number, number>();
+  let sum = 0;
+  for (let i = 0; i < pool.length && point < total; i++) {
+    sum += fits[i] ?? 0;
+    for (; point < sum; point += step) hits.set(i, (hits.get(i) ?? 0) + 1);
+  }
+  return [...hits].map(([i, n]) => ({ deal: pool[i] ?? [], weight: n }));
+}
+
+/**
+ * The deals a decision solves, each with its weight: DEAL_POOL deals consistent with what the seat knows, each
+ * weighted by how likely the auction and the plays make it, and MOST_DEALS drawn from them by weight (or every one,
+ * weighted, when there are no more than that).
+ */
+function dealsFor(view: SeatView, k: Knowledge): readonly Weighted[] {
+  const rng = seedRng(seedOf(view));
+  const pool = consistentDeals(k, view, DEAL_POOL, rng).deals;
+  const fits = pool.map((d) => fitOfDeal(view, d));
+  const total = fits.reduce((s, w) => s + w, 0);
+  if (total <= 0) return pool.slice(0, MOST_DEALS).map((deal) => ({ deal, weight: 1 }));
+  if (pool.length <= MOST_DEALS) return pool.map((deal, i) => ({ deal, weight: (fits[i] ?? 0) / total }));
+  return resample(pool, fits, total, next(rng)[0], MOST_DEALS);
 }
 
 /**
@@ -108,12 +158,16 @@ function dealsFor(view: SeatView, k: Knowledge): readonly Deal[] {
  * nodes it used, or null when that was not enough); returns how many deals it solved, or 0 when that is too few to
  * trust (fewer than MIN_SOLVED_DEALS, or than the deals there are).
  */
-function eachDeal(view: SeatView, k: Knowledge, solve: (deal: Deal, budget: number) => number | null): number {
+function eachDeal(
+  view: SeatView,
+  k: Knowledge,
+  solve: (deal: Deal, budget: number, weight: number) => number | null,
+): number {
   const deals = dealsFor(view, k);
   let budget = budgetOf(view);
   let solved = 0;
-  for (const deal of deals) {
-    const used = solve(deal, budget);
+  for (const { deal, weight } of deals) {
+    const used = solve(deal, budget, weight);
     if (used === null) break;
     budget -= used;
     solved++;
@@ -131,10 +185,10 @@ export interface SearchedTile {
 export function searchTile(view: SeatView, k: Knowledge, legal: readonly Tile[]): SearchedTile {
   const solving = solvingFor(view);
   const made = new Map<Tile, number>(legal.map((t) => [t, 0]));
-  const solved = eachDeal(view, k, (deal, budget) => {
+  const solved = eachDeal(view, k, (deal, budget, weight) => {
     const answer = solveDeal(solving, deal, view.doubleCalled, budget);
     if (answer.moves.some((m) => m.makes === null)) return null;
-    for (const m of answer.moves) if (m.makes === true) made.set(m.tile, (made.get(m.tile) ?? 0) + 1);
+    for (const m of answer.moves) if (m.makes === true) made.set(m.tile, (made.get(m.tile) ?? 0) + weight);
     return answer.nodes;
   });
   if (solved === 0) return { tile: trumpPlay.choose(k, legal), deals: 0 };
@@ -164,12 +218,12 @@ function searchCall(view: SeatView, k: Knowledge): boolean {
   let without = 0;
   const solving = solvingFor(view);
   const biddersNext = onMyTeam(k, nextSeat(k.rules.seatRing, view.seat, view.sittingOut)) === weBid(k);
-  const solved = eachDeal(view, k, (deal, budget) => {
+  const solved = eachDeal(view, k, (deal, budget, weight) => {
     const called = makesAfterLead(solving, deal, true, budget, biddersNext);
     const plain = called === null ? null : makesAfterLead(solving, deal, false, budget - called.nodes, biddersNext);
     if (called === null || plain === null) return null;
-    withCall += called.makes ? 1 : 0;
-    without += plain.makes ? 1 : 0;
+    withCall += called.makes ? weight : 0;
+    without += plain.makes ? weight : 0;
     return called.nodes + plain.nodes;
   });
   return solved === 0 || withCall === without ? callsForDouble(view.hand, view.contract) : withCall > without;

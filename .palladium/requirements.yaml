@@ -371,6 +371,9 @@ feedback:
     top and the lowest one at the bottom. Now you have the doubles on an angle so the bend in the elbow
     is the highest Trump''s and it''s harder to read. Also, they do not highlight in the boneyard so it''s
     harder to read which ones are Trump''s quickly."]'
+- id: F-093
+  date: 2026-12-03 23:16
+  said: Do thorough exploration and testing to find a way to make the bots much better
 requirements:
 - id: R-001
   status: active
@@ -1320,3 +1323,16 @@ requirements:
       first, and under each double that suit''s tiles in trump order, down the column and then right along
       its row (an L), so each suit reads highest to lowest. Once trump is named, trump tiles in the drawer
       are highlighted like trumps in the hand (following the Highlight trumps option, R-024)'
+- id: R-062
+  status: active
+  area: bots
+  text: Find a way to make the bots much better through thorough exploration and testing (prompted by
+    a Texas 42 hand where the bot partner led into a suit nobody had shown instead of toward the suit
+    its partner had thrown count from); a change ships only if bot matches show it plays better
+  history:
+  - date: 2026-12-03 23:16
+    change: added
+    feedback: F-093
+    text: Find a way to make the bots much better through thorough exploration and testing (prompted by
+      a Texas 42 hand where the bot partner led into a suit nobody had shown instead of toward the suit
+      its partner had thrown count from); a change ships only if bot matches show it plays better
