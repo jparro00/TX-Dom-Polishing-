@@ -2,7 +2,7 @@
 // contracts fare (by level and contract), marks a hand, and how long each takes to decide a move. A long match can be
 // played in parts at once, each part a process of its own on its own deals, joined at the end.
 // Run: node tools/bot-match.ts <t42|tn51|moon> [games] [bot A] [bot B] [parts]   (bots: today, search, stage2, prer059,
-// prer060, baseline, or the bots at any commit as @<full hash>; `today` by default; parts: processes, 1 by default)
+// baseline, or the bots at any commit as @<full hash>; `today` by default; parts: processes, 1 by default)
 
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ import { promisify } from "node:util";
 import { chooseAction } from "../src/engine/ai/bot.ts";
 import type { GameId } from "../src/engine/games.ts";
 import { isGameId } from "../src/engine/games.ts";
-import { BASELINE_COMMIT, loadBotAt, PRE_R059_COMMIT, PRE_R060_COMMIT, STAGE2_COMMIT } from "./baseline.ts";
+import { BASELINE_COMMIT, loadBotAt, PRE_R059_COMMIT, STAGE2_COMMIT } from "./baseline.ts";
 import type { Bot, BotTally, MatchResult, Timing } from "./match.ts";
 import { joinMatches, playMatch } from "./match.ts";
 
@@ -25,7 +25,6 @@ async function namedBots(): Promise<{ readonly [name: string]: Bot }> {
     ["baseline", BASELINE_COMMIT],
     ["stage2", STAGE2_COMMIT],
     ["prer059", PRE_R059_COMMIT],
-    ["prer060", PRE_R060_COMMIT],
   ] as const) {
     const loaded = await loadBotAt(commit);
     if ("bot" in loaded) bots[name] = loaded.bot;

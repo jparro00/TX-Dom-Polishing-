@@ -1,7 +1,7 @@
 // The BONES drawer, as plain data: every tile of the game's set in John's triangle (the doubles across the top, each
-// suit an L under its double in trump order, R-061), each marked as played, in your hand, or still out, and as trump. It reads only what the seat may see, so it never gives away
-// a hand. Also the drawer's size: its height at a width, and the biggest drawer a room holds (layout/frame.ts gives the
-// room).
+// suit an L under its double in trump order, R-061), each marked as played, in your hand, or still out, and as trump.
+// It reads only what the seat may see, so it never gives away a hand. Also the drawer's size: its height at a width,
+// and the biggest drawer a room holds (layout/frame.ts gives the room).
 
 import { isTrump } from "../../engine/core/contract.ts";
 import { GAMES } from "../../engine/games.ts";
