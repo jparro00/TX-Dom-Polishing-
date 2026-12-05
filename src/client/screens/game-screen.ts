@@ -191,8 +191,7 @@ export class GameScreen implements Screen {
     const pace = sorting ? speed * SORT_PACE : speed;
     const ms = this.#move(this.#shown(), frame.event, pace, quiet, sorting ? SORT_PAUSE_MS * pace : 0);
     this.#hand.holdAgain();
-    this.#redraw(true);
-    return ms;
+    return Math.max(ms, this.#redraw(true, motionOf(frame.event, speed, quiet)));
   }
 
   outdated(): void {
@@ -260,14 +259,18 @@ export class GameScreen implements Screen {
     return this.#tiles.run(steps, speed, reducedMotion(), cues);
   }
 
-  /** fresh: a new frame is showing. */
-  #redraw(fresh = false): void {
+  /**
+   * fresh: a new frame is showing. motion: the speed to move a bid that just landed (HudView.draw). Answers how long the
+   * HUD moves, in milliseconds.
+   */
+  #redraw(fresh = false, motion: number | null = null): number {
     const table = this.#table;
-    if (table === null) return;
-    this.#hud.draw(hud(table, this.#room), historyStrips(table, this.#geo.history));
+    if (table === null) return 0;
+    const moving = this.#hud.draw(hud(table, this.#room), historyStrips(table, this.#geo.history), motion);
     this.#panel.draw(table, this.#room, this.#latest, fresh);
     this.#bones.draw(table);
     this.#hintable();
+    return moving;
   }
 
   #tapped(target: EventTarget | null): void {
@@ -421,4 +424,15 @@ export class GameScreen implements Screen {
 /** The steps with the first one's moves each waiting `pause` longer before they start. */
 function paused(steps: readonly Step[], pause: number): Step[] {
   return steps.map((step, i) => (i === 0 ? step.map((m) => ({ ...m, delay: m.delay + pause })) : step));
+}
+
+/** The events whose bid, pass or trump the HUD shows moving as it lands (R-063, R-064). */
+const LANDING: ReadonlySet<GameEvent["type"]> = new Set(["bid", "passed", "contractSet"]);
+
+/**
+ * The speed the bid, pass or trump that the frame brings moves at, and the next frame waits for it; null for any other
+ * frame, and when catching up (quiet), so what is already on the table never moves again.
+ */
+function motionOf(event: GameEvent | null, speed: number, quiet: boolean): number | null {
+  return event !== null && LANDING.has(event.type) && !quiet ? speed : null;
 }

@@ -277,13 +277,21 @@
   background: var(--dm-face);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
+/* In a Low hand the caption says which way doubles go, a word a line, centred under the marker (R-065). */
 .trump .caption {
+  width: min-content;
+  text-align: center;
   font-size: calc(10px * var(--k, 1));
-  line-height: 1.2;
+  line-height: 0.9;
 }
 .trump .letter {
   font-size: calc(16px * var(--k, 1));
   border-radius: calc(6px * var(--k, 1));
+}
+/* "Low" is three letters where the others are one or two: smaller, so it fits the square. */
+.trump .letter.nello,
+.trump .letter.nelloDoubles {
+  font-size: calc(12px * var(--k, 1));
 }
 .caption {
   font-size: 10px;
@@ -480,7 +488,7 @@
   gap: calc(8px * var(--k, 1));
 }
 /* Wide enough for any bid ("Bid 30", "Bid 2x"), so the row doesn't shift as the slider moves. Grey while the value
-   is under the high bid (D2); Nel-O greys the same way where no Nello goes with the value, rather than vanishing. */
+   is under the high bid (D2); Low greys the same way where no Nello goes with the value, rather than vanishing. */
 .panel .btn.bid {
   min-width: calc(92px * var(--k, 1));
 }
