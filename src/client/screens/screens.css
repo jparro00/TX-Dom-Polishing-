@@ -277,13 +277,21 @@
   background: var(--dm-face);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
+/* In a Low hand the caption says which way doubles go, a word a line, centred under the marker (R-065). */
 .trump .caption {
+  width: min-content;
+  text-align: center;
   font-size: calc(10px * var(--k, 1));
   line-height: 1.2;
 }
 .trump .letter {
   font-size: calc(16px * var(--k, 1));
   border-radius: calc(6px * var(--k, 1));
+}
+/* "Low" is three letters where the others are one or two: smaller, so it fits the square. */
+.trump .letter.nello,
+.trump .letter.nelloDoubles {
+  font-size: calc(12px * var(--k, 1));
 }
 .caption {
   font-size: 10px;

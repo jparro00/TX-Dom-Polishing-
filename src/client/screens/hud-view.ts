@@ -20,9 +20,16 @@ const SHIFT: { readonly [A in TagSpot["align"]]: string } = { start: "0", middle
 const LETTERS: { readonly [K in Exclude<Mark["kind"], "pip">]: string } = {
   doubles: "D",
   noTrump: "NT",
-  nello: "L",
-  nelloDoubles: "L",
+  nello: "Low",
+  nelloDoubles: "Low",
 };
+
+/** What the trump marker's caption says: TRUMP, or in a Low hand which way doubles go, a word a line (R-065). */
+export function trumpCaption(mark: Mark): string {
+  if (mark.kind === "nello") return "Regular";
+  if (mark.kind === "nelloDoubles") return "Doubles catch doubles";
+  return "TRUMP";
+}
 
 /** A suit's marker as markup: an end of a tile in the player's look, or a letter on its colour. */
 export function markMarkup(mark: Mark): string {
@@ -186,6 +193,7 @@ export class HudView {
   #labels: HTMLElement[] = [];
   readonly #trump = el("div", "trump off");
   readonly #trumpMark = el("div", "mark");
+  readonly #trumpCaption = el("span", "caption", "TRUMP");
   readonly #lead = el("div", "lead");
   readonly #leadMark = el("div", "mark");
   readonly #note = el("div", "note off");
@@ -195,7 +203,7 @@ export class HudView {
   #trumpFrom = { x: 0, y: 0 };
 
   constructor(root: HTMLElement) {
-    this.#trump.append(this.#trumpMark, el("span", "caption", "TRUMP"));
+    this.#trump.append(this.#trumpMark, this.#trumpCaption);
     this.#lead.append(el("span", "caption", "LEAD"), this.#leadMark);
     root.append(this.#history, this.#scores, this.#lead, this.#trump, this.#note, this.#widow, this.#strips);
   }
@@ -252,6 +260,8 @@ export class HudView {
     });
     const trumpWas = this.#shown.trump;
     this.#marker("trump", this.#trump, this.#trumpMark, hud.trump);
+    // Kept as it was while the marker fades out at the hand's end.
+    if (hud.trump !== null) this.#trumpCaption.textContent = trumpCaption(hud.trump);
     if (motion !== null && trumpWas === "" && hud.trump !== null) moving = Math.max(moving, this.#announce(motion));
     this.#marker("lead", this.#lead, this.#leadMark, hud.lead, true);
     shown(this.#note, hud.note !== null);
