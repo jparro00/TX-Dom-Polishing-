@@ -44,8 +44,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "it looks good. now a few additional things: 1. the pass is now a little too fast compared to the wobble (maybe it does one too many shakes 2. next bid should not start until the animation has complete..."
 - **R-064** When trump is named, the trump marker animates to show the trump that was selected: it pops up big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its usual corner. Only the marker's square wiggles; the caption under it (TRUMP, Regular, Doubles catch doubles) rises and glides with it but stays level. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for Josh to see. _(clarified 2026-12-04)_
   > "it doesn't look right. there is too much line spacing between the words. also when it comes up and wobbles, the text should not wobble"
-- **R-065** The game calls the Nello contract 'Low' everywhere a player sees it: the bid ('Low', '2x Low'), the bid card's button, the doubles question and the rules settings. In a Low hand the trump marker says 'Low', and the caption under it says 'Regular' or 'Doubles catch doubles' instead of TRUMP, stacked and centred, the lines set close together. Nel-O and Nello no longer appear. _(clarified 2026-12-04)_
-  > "it doesn't look right. there is too much line spacing between the words. also when it comes up and wobbles, the text should not wobble"
+- **R-065** The game calls the Nello contract 'Low' everywhere a player sees it: the bid ('Low', '2x Low'), the bid card's button, the doubles question and the rules settings. In a Low hand the trump marker says 'Low', and the caption under it says 'Regular' or 'Doubles catch doubles' instead of TRUMP, stacked and centred, the lines set close together. When the Low marker is shown as trump is named, that caption is hidden until the marker has settled in its corner, then fades in. Nel-O and Nello no longer appear. _(clarified 2026-12-04)_
+  > "hide the regular/dcd text until it falls in place, then fade it in"
 
 ### Engine
 
