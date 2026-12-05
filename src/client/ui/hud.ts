@@ -1,10 +1,11 @@
 // What the table shows around the tiles, as plain data: the score boxes, each seat's tag, the bids lying in the
 // seats' cutouts (the bid that won stays through the hand), the trump marker, the LEAD box, a note, and Texas Moon's
 // widow caption. The screen draws it (hud-view.ts); this module only decides what it says, from the table and the
-// room's seats.
+// room's seats, and which frames move it as they land (R-063, R-064).
 
 import type { Seat, Team } from "../../engine/seats.ts";
 import { atSeat, seatAt, seatsOf } from "../../engine/seats.ts";
+import type { GameEvent } from "../../engine/games.ts";
 import { GAMES } from "../../engine/games.ts";
 import type { Pip } from "../../engine/tiles.ts";
 import type { Bid } from "../../engine/t42/bidding.ts";
@@ -201,4 +202,15 @@ export function hud(table: Table, room: RoomInfo | null): Hud {
     note: noteOf(table, room),
     widow: table.game !== "moon" ? null : table.widowShown ? "DISCARD" : "WIDOW",
   };
+}
+
+/** The events whose bid, pass or trump the HUD shows moving as it lands (R-063, R-064). */
+const LANDING: ReadonlySet<GameEvent["type"]> = new Set(["bid", "passed", "contractSet"]);
+
+/**
+ * The speed the bid, pass or trump that a frame brings moves at, and the next frame waits for it; null for any other
+ * frame, and when catching up (quiet), so what is already on the table never moves again.
+ */
+export function motionOf(event: GameEvent | null, speed: number, quiet: boolean): number | null {
+  return event !== null && LANDING.has(event.type) && !quiet ? speed : null;
 }

@@ -117,7 +117,7 @@ function drawLabel(node: HTMLElement, label: BidLabel | null, cutout: HTMLElemen
 // A moving cutout sits above the HUD's other boxes (the LEAD box comes after the cutouts on the page), so no outline
 // shows through it.
 const BUZZ: Keyframe[] = [0, -4, 4, -4, 4, -3, 2, -1, 0].map((x) => ({ translate: `${x}px 0`, zIndex: "1" }));
-const BUZZ_MS = 600;
+export const BUZZ_MS = 600;
 
 /**
  * A bid pops up off the table, bigger with a shadow under it (a springy rise that overshoots a touch), wiggles "look at
@@ -140,7 +140,7 @@ const LIFT: Keyframe[] = [
   { ...UP, rotate: "0deg", offset: 0.82, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
   { ...DOWN, offset: 1 },
 ];
-const LIFT_MS = 1500;
+export const LIFT_MS = 1500;
 
 /**
  * Moves a cutout, the outline and the bid in it together, as a bid or a pass lands there, at `speed` times the usual
@@ -181,9 +181,9 @@ const WIGGLE: Keyframe[] = [
   { rotate: "0deg", offset: 0.47 },
   { rotate: "0deg", offset: 1 },
 ];
-const ANNOUNCE_MS = 2000;
+export const ANNOUNCE_MS = 2000;
 /** How long a Low hand's caption takes to fade in once the trump marker has settled (R-065). */
-const CAPTION_FADE_MS = 400;
+export const CAPTION_FADE_MS = 400;
 
 export class HudView {
   readonly #history = el("div", "history");

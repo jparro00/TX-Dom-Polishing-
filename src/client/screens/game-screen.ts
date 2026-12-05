@@ -15,7 +15,7 @@ import { dominoDefs } from "../ui/domino.ts";
 import { askHint, canHint, HINT_MS } from "../ui/hint.ts";
 import { historyStrips } from "../ui/history.ts";
 import { SORT_PACE, SORT_PAUSE_MS } from "../ui/hand-order.ts";
-import { hud } from "../ui/hud.ts";
+import { hud, motionOf } from "../ui/hud.ts";
 import type { Geometry, Insets } from "../ui/layout/frame.ts";
 import { layout } from "../ui/layout/frame.ts";
 import type { Frame } from "../ui/plan.ts";
@@ -424,15 +424,4 @@ export class GameScreen implements Screen {
 /** The steps with the first one's moves each waiting `pause` longer before they start. */
 function paused(steps: readonly Step[], pause: number): Step[] {
   return steps.map((step, i) => (i === 0 ? step.map((m) => ({ ...m, delay: m.delay + pause })) : step));
-}
-
-/** The events whose bid, pass or trump the HUD shows moving as it lands (R-063, R-064). */
-const LANDING: ReadonlySet<GameEvent["type"]> = new Set(["bid", "passed", "contractSet"]);
-
-/**
- * The speed the bid, pass or trump that the frame brings moves at, and the next frame waits for it; null for any other
- * frame, and when catching up (quiet), so what is already on the table never moves again.
- */
-function motionOf(event: GameEvent | null, speed: number, quiet: boolean): number | null {
-  return event !== null && LANDING.has(event.type) && !quiet ? speed : null;
 }
