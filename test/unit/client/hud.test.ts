@@ -82,9 +82,9 @@ test("bids read as players say them", () => {
   assert.equal(bidText({ points: 34, marks: 1, nello: false }), "34");
   assert.equal(bidText({ points: 42, marks: 1, nello: false }), "42");
   assert.equal(bidText({ points: 42, marks: 2, nello: false }), "2x");
-  assert.equal(bidText({ points: 42, marks: 3, nello: true }), "3x Nel-O");
-  assert.equal(bidText({ points: 42, marks: 1, nello: true }), "Nel-O", "a Nello has no points (R-046)");
-  assert.equal(bidText({ points: 30, marks: 1, nello: true }), "Nel-O", "nor does one saved before R-046");
+  assert.equal(bidText({ points: 42, marks: 3, nello: true }), "3x Low");
+  assert.equal(bidText({ points: 42, marks: 1, nello: true }), "Low", "a Nello has no points (R-046)");
+  assert.equal(bidText({ points: 30, marks: 1, nello: true }), "Low", "nor does one saved before R-046");
 });
 
 test("every view of real games: tags, bid labels, trump, LEAD and scores agree with the table", () => {

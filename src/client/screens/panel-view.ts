@@ -190,7 +190,7 @@ export class PanelView {
 
   /**
    * Opens on the opening bid; a step under the high bid shows on a grey Bid button that can't be pressed (D2). The
-   * other bid that goes with a step (Nel-O, or Shoot the Moon) stays beside it and is never greyed while one may be
+   * other bid that goes with a step (Low, or Shoot the Moon) stays beside it and is never greyed while one may be
    * bid: at a step it may not go with, it bids the nearest legal one (extraFor; R-045).
    */
   #bid(menu: BidMenu, high: string): HTMLElement[] {
@@ -248,7 +248,7 @@ export class PanelView {
     const others: HTMLElement[] = [];
     if (menu.doubles.length > 0) others.push(this.#variants("Doubles", "go", menu.doubles, []));
     if (menu.noTrump !== null) others.push(this.#move("No Trump", "go", contractMove(menu.noTrump, null)));
-    if (menu.nello.length > 0) others.push(this.#variants("Nel-O", "nello", menu.nello, menu.sitOut));
+    if (menu.nello.length > 0) others.push(this.#variants("Low", "nello", menu.nello, menu.sitOut));
     return [el("div", "head", "Choose trump"), withChildren(el("div", "pips"), pips), row(others)];
   }
 
@@ -282,7 +282,7 @@ export class PanelView {
         ? this.#move(label(c), "go", contractMove(c, null))
         : this.#asks(label(c), "go", [c], sitOut, () => this.#sitOut(c, sitOut, true)),
     );
-    const head = el("div", "head", nello ? "Doubles in Nel-O?" : "Doubles follow me?");
+    const head = el("div", "head", nello ? "Doubles in Low?" : "Doubles follow me?");
     return back ? [head, row(moves), row([this.#back()])] : [head, row(moves)];
   }
 

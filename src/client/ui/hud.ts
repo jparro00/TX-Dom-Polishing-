@@ -67,10 +67,10 @@ export interface Hud {
   readonly widow: string | null;
 }
 
-/** A bid as players say it: points, or marks ("2x"); a Nello has no points, so "Nel-O", or its marks when 2 or more. */
+/** A bid as players say it: points, or marks ("2x"); a Nello has no points, so "Low" (its name at the table, R-065), with its marks when 2 or more. */
 export function bidText(bid: Bid): string {
   const marks = bid.marks > 1 ? `${bid.marks}x` : "";
-  if (bid.nello) return marks === "" ? "Nel-O" : `${marks} Nel-O`;
+  if (bid.nello) return marks === "" ? "Low" : `${marks} Low`;
   return marks === "" ? String(bid.points) : marks;
 }
 

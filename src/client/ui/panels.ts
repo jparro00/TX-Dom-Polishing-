@@ -25,7 +25,7 @@ export interface BidStep {
   readonly bid: Action;
 }
 
-/** The button offered beside the Bid button: Nel-O, or Texas Moon's Shoot the Moon. */
+/** The button offered beside the Bid button: Low (a Nello), or Texas Moon's Shoot the Moon. */
 export interface ExtraBid {
   readonly label: string;
   readonly kind: string;
@@ -152,7 +152,7 @@ export function bidMenu(game: PartnershipGameId, legal: readonly Action[]): BidM
     steps: steps.map((bid) => ({ text: bidText(bid), bid: bidMove(bid) })),
     firstLegal: steps.length - offered.length,
     extras,
-    // The button is named for that Nello: "Nel-O", or its marks when 2 or more.
+    // The button is named for that Nello: "Low" (R-065), with its marks when 2 or more.
     extra: declared === undefined ? null : { label: bidText(declared), kind: "nello" },
     pass: legal.some((a) => a.type === "pass"),
   };
@@ -190,7 +190,7 @@ export function extraAt(menu: BidMenu, index: number): Action | null {
 }
 
 /**
- * What the Nel-O (or Shoot the Moon) button bids with the slider at `index`. Never blocked while any may be bid
+ * What the Low (or Shoot the Moon) button bids with the slider at `index`. Never blocked while any may be bid
  * (Josh, R-045): the one at that step, else the nearest legal one above it (a step under the high bid bids the lowest
  * legal Nello), else the highest below.
  */

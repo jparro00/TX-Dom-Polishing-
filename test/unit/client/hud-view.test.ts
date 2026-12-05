@@ -54,4 +54,7 @@ test("a suit's marker is a square: the face's outline is as high as it is wide",
 test("a letter marker keeps its letter on its colour", () => {
   assert.equal(markMarkup({ kind: "doubles" }), `<span class="letter doubles">D</span>`);
   assert.equal(markMarkup({ kind: "noTrump" }), `<span class="letter noTrump">NT</span>`);
+  // A Nello is called Low at the table (R-065), both ways it is played.
+  assert.equal(markMarkup({ kind: "nello" }), `<span class="letter nello">L</span>`);
+  assert.equal(markMarkup({ kind: "nelloDoubles" }), `<span class="letter nelloDoubles">L</span>`);
 });

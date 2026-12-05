@@ -20,8 +20,8 @@ const SHIFT: { readonly [A in TagSpot["align"]]: string } = { start: "0", middle
 const LETTERS: { readonly [K in Exclude<Mark["kind"], "pip">]: string } = {
   doubles: "D",
   noTrump: "NT",
-  nello: "N",
-  nelloDoubles: "N",
+  nello: "L",
+  nelloDoubles: "L",
 };
 
 /** A suit's marker as markup: an end of a tile in the player's look, or a letter on its colour. */

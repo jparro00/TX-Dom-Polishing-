@@ -235,7 +235,7 @@ test("the bid card opens on the opening bid, not raised to the lowest legal one 
   assert.deepEqual(bidOf(over2x.steps.at(-2)), markBid(2), "2x shows, under the high bid");
   assert.deepEqual(bidOf(over2x.steps.at(-1)), markBid(3));
   assert.equal(over2x.firstLegal, over2x.steps.length - 1, "only 3x may be bid over 2x");
-  assert.equal(extraAt(over2x, over2x.steps.length - 2), null, "no Nel-O under the high bid");
+  assert.equal(extraAt(over2x, over2x.steps.length - 2), null, "no Low under the high bid");
 });
 
 const nelloOf = (marks: number): Action => ({ type: "bid", bid: markBid(marks, true) });
@@ -244,7 +244,7 @@ test("one Nello may be bid at a time, the first for 1 mark, and it goes with the
   const first = menuOver(null);
   assert.deepEqual([...first.extras.values()], [nelloOf(1)]);
   assert.deepEqual(extraAt(first, 12), nelloOf(1), "a 1-mark Nello sits with 42, just under 2x");
-  assert.deepEqual(first.extra, { label: "Nel-O", kind: "nello" });
+  assert.deepEqual(first.extra, { label: "Low", kind: "nello" });
   assert.deepEqual([...menuOver(one(42)).extras.values()], [nelloOf(1)], "a Nello beats 42");
   const overNello = menuOver(markBid(1, true));
   assert.deepEqual([...overNello.extras.values()], [nelloOf(2)], "over a Nello, a 2-mark Nello");
@@ -252,7 +252,7 @@ test("one Nello may be bid at a time, the first for 1 mark, and it goes with the
   assert.deepEqual([...menuOver(markBid(2)).extras.values()], [nelloOf(3)], "over 84, a 3-mark Nello");
 });
 
-test("the Nel-O button bids the one legal Nello at every slider step, never blocked (R-031, R-045, R-046)", () => {
+test("the Low button bids the one legal Nello at every slider step, never blocked (R-031, R-045, R-046)", () => {
   for (const high of [null, one(34), one(42), markBid(1, true), markBid(2)]) {
     const menu = menuOver(high);
     const legal = [...menu.extras.values()];
@@ -260,10 +260,10 @@ test("the Nel-O button bids the one legal Nello at every slider step, never bloc
   }
 });
 
-test("the Nel-O button is named for the one Nello: its marks only when 2 or more, never points (R-046)", () => {
-  assert.equal(menuOver(one(42)).extra?.label, "Nel-O");
-  assert.equal(menuOver(markBid(1, true)).extra?.label, "2x Nel-O");
-  assert.equal(menuOver(markBid(2)).extra?.label, "3x Nel-O");
+test("the Low button is named for the one Nello: its marks only when 2 or more, never points (R-046)", () => {
+  assert.equal(menuOver(one(42)).extra?.label, "Low");
+  assert.equal(menuOver(markBid(1, true)).extra?.label, "2x Low");
+  assert.equal(menuOver(markBid(2)).extra?.label, "3x Low");
 });
 
 test("the bid card says who holds the high bid, as the tags name them (D3)", () => {
@@ -365,7 +365,7 @@ function afterOpening(
   return { state, panel: panelOf(fromView(view(state, bidder)), null, true), where };
 }
 
-test("a Nello declared with the bid shows no Choose trump card with a lone Nel-O: the doubles question comes first (R-036)", () => {
+test("a Nello declared with the bid shows no Choose trump card with a lone Low: the doubles question comes first (R-036)", () => {
   for (const table of NELLO_TABLES) {
     const { state, panel, where } = afterOpening(table, "bidderPicks", true);
     assert.equal(state.phase, "contract", `${where}: the bidder picks how the doubles play`);
@@ -387,12 +387,12 @@ test("a Nello declared with the bid, its doubles fixed: Texas 42 starts play, Te
   }
 });
 
-test("a plain bid's trump card offers the trumps, and Nel-O among them unless Nello is only declared with a bid", () => {
+test("a plain bid's trump card offers the trumps, and Low among them unless Nello is only declared with a bid", () => {
   for (const table of NELLO_TABLES) {
     const { panel, where } = afterOpening(table, "bidderPicks", false);
     assert.equal(panel?.kind, "contract", where);
     if (panel?.kind !== "contract") continue;
     assert.ok(panel.menu.pips.length > 0, `${where}: the trumps`);
-    assert.equal(panel.menu.nello.length > 0, !table.mustDeclareNello, `${where}: Nel-O`);
+    assert.equal(panel.menu.nello.length > 0, !table.mustDeclareNello, `${where}: Low`);
   }
 });
