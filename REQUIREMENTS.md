@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (64)
+## Active (65)
 
 ### Ai
 
@@ -44,6 +44,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "it looks good. now a few additional things: 1. the pass is now a little too fast compared to the wobble (maybe it does one too many shakes 2. next bid should not start until the animation has complete..."
 - **R-064** When trump is named, the trump marker animates to show the trump that was selected: it pops up big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its usual corner. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for Josh to see.
   > "now I need some kind of animation to show the trump that was selected"
+- **R-065** The game calls the Nello contract 'Low' everywhere a player sees it: the bid ('Low', '2x Low'), the bid card's button, the doubles question, the rules settings and the trump marker's letter. Nel-O and Nello no longer appear.
+  > "change the name Nel-O (or nello if used) to Low throughout"
 
 ### Engine
 

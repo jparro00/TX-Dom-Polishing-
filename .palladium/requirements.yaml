@@ -399,6 +399,9 @@ feedback:
 - id: F-099
   date: 2026-12-04 20:10
   said: now I need some kind of animation to show the trump that was selected
+- id: F-100
+  date: 2026-12-04 20:21
+  said: change the name Nel-O (or nello if used) to Low throughout
 requirements:
 - id: R-001
   status: active
@@ -1426,3 +1429,16 @@ requirements:
       up big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its
       usual corner. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for
       Josh to see.'
+- id: R-065
+  status: active
+  area: client
+  text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
+    Low''), the bid card''s button, the doubles question, the rules settings and the trump marker''s letter.
+    Nel-O and Nello no longer appear.'
+  history:
+  - date: 2026-12-04 20:21
+    change: added
+    feedback: F-100
+    text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
+      Low''), the bid card''s button, the doubles question, the rules settings and the trump marker''s
+      letter. Nel-O and Nello no longer appear.'
