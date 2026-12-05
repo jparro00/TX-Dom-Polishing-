@@ -40,8 +40,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "Team colors need to be reusable (change it one place to change everywhere)"
 - **R-053** After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in by hand become shared colour definitions, and pieces built separately in each place (score boxes, seat tags, buttons' styles and the like) become shared components
   > "okay go ahead and note that we will need to handle the other one offs afterwards"
-- **R-063** When a seat bids or passes, its bid space animates to catch the player's attention: a pass makes the little pass space vibrate; a bid lifts off the table and wobbles a little. Mock-up first for Josh to see.
-  > "I want some kind of animation when someone bids so it gets my attention. I want their. when they pass, the little space with pass should vibrate. when they bid, it should lift off the table at wobble ..."
+- **R-063** When a seat bids or passes, its bid space, the white outline together with the bid in it, animates to catch the player's attention: a pass makes it vibrate; a bid lifts it off the table and wobbles it a little. The mock-up recreates the game's real table components. Mock-up first for Josh to see. _(clarified 2026-12-04)_
+  > "the white outline it is in should also move. look at how those ocmponents work in the actual game and recreate it for the mock"
 
 ### Engine
 
