@@ -406,6 +406,10 @@ feedback:
   date: 2026-12-04 20:30
   said: on low, put Low in the trump.  where it says TRUMP under neath it, say regular or doubles catch
     doubles (stacked and centered)
+- id: F-102
+  date: 2026-12-04 20:40
+  said: it doesn't look right.  there is too much line spacing between the words.  also when it comes
+    up and wobbles, the text should not wobble
 requirements:
 - id: R-001
   status: active
@@ -1423,8 +1427,9 @@ requirements:
   area: client
   text: 'When trump is named, the trump marker animates to show the trump that was selected: it pops up
     big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its usual
-    corner. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for Josh to
-    see.'
+    corner. Only the marker''s square wiggles; the caption under it (TRUMP, Regular, Doubles catch doubles)
+    rises and glides with it but stays level. Not on a game reopened or caught up; the first lead waits
+    for it. Mock-up first for Josh to see.'
   history:
   - date: 2026-12-04 20:10
     change: added
@@ -1433,13 +1438,21 @@ requirements:
       up big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its
       usual corner. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for
       Josh to see.'
+  - date: 2026-12-04 20:40
+    change: clarified
+    feedback: F-102
+    text: 'When trump is named, the trump marker animates to show the trump that was selected: it pops
+      up big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its
+      usual corner. Only the marker''s square wiggles; the caption under it (TRUMP, Regular, Doubles catch
+      doubles) rises and glides with it but stays level. Not on a game reopened or caught up; the first
+      lead waits for it. Mock-up first for Josh to see.'
 - id: R-065
   status: active
   area: client
   text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
     Low''), the bid card''s button, the doubles question and the rules settings. In a Low hand the trump
     marker says ''Low'', and the caption under it says ''Regular'' or ''Doubles catch doubles'' instead
-    of TRUMP, stacked and centred. Nel-O and Nello no longer appear.'
+    of TRUMP, stacked and centred, the lines set close together. Nel-O and Nello no longer appear.'
   history:
   - date: 2026-12-04 20:21
     change: added
@@ -1454,3 +1467,10 @@ requirements:
       Low''), the bid card''s button, the doubles question and the rules settings. In a Low hand the trump
       marker says ''Low'', and the caption under it says ''Regular'' or ''Doubles catch doubles'' instead
       of TRUMP, stacked and centred. Nel-O and Nello no longer appear.'
+  - date: 2026-12-04 20:40
+    change: clarified
+    feedback: F-102
+    text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
+      Low''), the bid card''s button, the doubles question and the rules settings. In a Low hand the trump
+      marker says ''Low'', and the caption under it says ''Regular'' or ''Doubles catch doubles'' instead
+      of TRUMP, stacked and centred, the lines set close together. Nel-O and Nello no longer appear.'
