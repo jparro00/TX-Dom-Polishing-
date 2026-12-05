@@ -387,6 +387,10 @@ feedback:
   date: 2026-12-04 19:50
   said: the bid shake is too fast.  also the white boarder around lead bleeds through when it raises and
     shakes
+- id: F-097
+  date: 2026-12-04 19:58
+  said: bid wobble is a little too slow now.  it needs to be doing that cute thing where it comese up
+    and says "look at me" with the motion
 requirements:
 - id: R-001
   status: active
@@ -1353,10 +1357,10 @@ requirements:
   status: active
   area: client
   text: 'When a seat bids or passes, its bid space, the white outline together with the bid in it, animates
-    to catch the player''s attention: a pass makes it vibrate; a bid lifts it off the table and wobbles
-    it a little, at an easy pace (not a fast shake), above everything near it (the LEAD box''s outline
-    never shows through it). The mock-up recreates the game''s real table components. Mock-up first for
-    Josh to see.'
+    to catch the player''s attention: a pass makes it vibrate; a bid pops up off the table and does a
+    cute ''look at me'' wiggle, lively but not frantic (between the first fast version and the slow second
+    one), above everything near it (the LEAD box''s outline never shows through it). The mock-up recreates
+    the game''s real table components. Mock-up first for Josh to see.'
   history:
   - date: 2026-12-04 19:39
     change: added
@@ -1379,3 +1383,11 @@ requirements:
       it a little, at an easy pace (not a fast shake), above everything near it (the LEAD box''s outline
       never shows through it). The mock-up recreates the game''s real table components. Mock-up first
       for Josh to see.'
+  - date: 2026-12-04 19:58
+    change: clarified
+    feedback: F-097
+    text: 'When a seat bids or passes, its bid space, the white outline together with the bid in it, animates
+      to catch the player''s attention: a pass makes it vibrate; a bid pops up off the table and does
+      a cute ''look at me'' wiggle, lively but not frantic (between the first fast version and the slow
+      second one), above everything near it (the LEAD box''s outline never shows through it). The mock-up
+      recreates the game''s real table components. Mock-up first for Josh to see.'
