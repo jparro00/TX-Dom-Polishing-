@@ -107,30 +107,35 @@ function drawLabel(node: HTMLElement, label: BidLabel | null, cutout: HTMLElemen
 }
 
 /** A pass buzzes side to side in place, dying out (R-063). */
-const BUZZ: Keyframe[] = [0, -4, 4, -4, 4, -3, 3, -2, 2, -1, 0].map((x) => ({ translate: `${x}px 0` }));
+// A moving cutout sits above the HUD's other boxes (the LEAD box comes after the cutouts on the page), so no outline
+// shows through it.
+const BUZZ: Keyframe[] = [0, -4, 4, -4, 4, -3, 3, -2, 2, -1, 0].map((x) => ({ translate: `${x}px 0`, zIndex: "1" }));
 const BUZZ_MS = 450;
 
-/** A bid lifts off the table, bigger with a shadow under it, wobbles a little while up, and settles back (R-063). */
-const UP = { scale: "1.22", translate: "0 -8px", boxShadow: "0 12px 16px rgba(0, 0, 0, 0.45)" };
-const DOWN = { scale: "1", translate: "0 0", rotate: "0deg", boxShadow: "0 0 0 rgba(0, 0, 0, 0)" };
+/**
+ * A bid lifts off the table, bigger with a shadow under it, wobbles a little while up, and settles back (R-063). Each
+ * swing eases in and out on its own, at an easy pace: a quarter of a second or so.
+ */
+const UP = { scale: "1.22", translate: "0 -8px", boxShadow: "0 12px 16px rgba(0, 0, 0, 0.45)", zIndex: "1" };
+const DOWN = { scale: "1", translate: "0 0", rotate: "0deg", boxShadow: "0 0 0 rgba(0, 0, 0, 0)", zIndex: "1" };
+const SWING = "ease-in-out";
 const LIFT: Keyframe[] = [
-  { ...DOWN, offset: 0 },
-  { ...UP, rotate: "0deg", offset: 0.18 },
-  { ...UP, rotate: "-7deg", offset: 0.3 },
-  { ...UP, rotate: "6deg", offset: 0.42 },
-  { ...UP, rotate: "-4deg", offset: 0.54 },
-  { ...UP, rotate: "2deg", offset: 0.66 },
-  { ...UP, rotate: "0deg", offset: 0.76 },
+  { ...DOWN, offset: 0, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+  { ...UP, rotate: "0deg", offset: 0.15, easing: SWING },
+  { ...UP, rotate: "-6deg", offset: 0.28, easing: SWING },
+  { ...UP, rotate: "5deg", offset: 0.42, easing: SWING },
+  { ...UP, rotate: "-3deg", offset: 0.56, easing: SWING },
+  { ...UP, rotate: "0deg", offset: 0.68, easing: SWING },
+  { ...UP, rotate: "0deg", offset: 0.8, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
   { ...DOWN, offset: 1 },
 ];
-const LIFT_MS = 1100;
+const LIFT_MS = 1900;
 
 /** Moves a cutout, the outline and the bid in it together, as a bid or a pass lands there. */
 function bump(cutout: HTMLElement, kind: BidLabel["kind"]): void {
   if (reducedMotion()) return;
   for (const a of cutout.getAnimations()) a.cancel();
-  if (kind === "pass") cutout.animate(BUZZ, { duration: BUZZ_MS, easing: "linear" });
-  else cutout.animate(LIFT, { duration: LIFT_MS, easing: "cubic-bezier(0.2, 0, 0, 1)" });
+  cutout.animate(kind === "pass" ? BUZZ : LIFT, kind === "pass" ? BUZZ_MS : LIFT_MS);
 }
 
 export class HudView {
