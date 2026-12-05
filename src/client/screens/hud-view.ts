@@ -106,11 +106,11 @@ function drawLabel(node: HTMLElement, label: BidLabel | null, cutout: HTMLElemen
   return fresh;
 }
 
-/** A pass buzzes side to side in place, dying out (R-063). */
+/** A pass buzzes side to side in place, dying out: four shakes, at about the pace of a bid's wiggle (R-063). */
 // A moving cutout sits above the HUD's other boxes (the LEAD box comes after the cutouts on the page), so no outline
 // shows through it.
-const BUZZ: Keyframe[] = [0, -4, 4, -4, 4, -3, 3, -2, 2, -1, 0].map((x) => ({ translate: `${x}px 0`, zIndex: "1" }));
-const BUZZ_MS = 450;
+const BUZZ: Keyframe[] = [0, -4, 4, -4, 4, -3, 2, -1, 0].map((x) => ({ translate: `${x}px 0`, zIndex: "1" }));
+const BUZZ_MS = 600;
 
 /**
  * A bid pops up off the table, bigger with a shadow under it (a springy rise that overshoots a touch), wiggles "look at
@@ -133,11 +133,16 @@ const LIFT: Keyframe[] = [
 ];
 const LIFT_MS = 1500;
 
-/** Moves a cutout, the outline and the bid in it together, as a bid or a pass lands there. */
-function bump(cutout: HTMLElement, kind: BidLabel["kind"]): void {
-  if (reducedMotion()) return;
+/**
+ * Moves a cutout, the outline and the bid in it together, as a bid or a pass lands there, at `speed` times the usual
+ * pace. Answers how long it moves, in milliseconds.
+ */
+function bump(cutout: HTMLElement, kind: BidLabel["kind"], speed: number): number {
+  if (reducedMotion()) return 0;
   for (const a of cutout.getAnimations()) a.cancel();
-  cutout.animate(kind === "pass" ? BUZZ : LIFT, kind === "pass" ? BUZZ_MS : LIFT_MS);
+  const ms = (kind === "pass" ? BUZZ_MS : LIFT_MS) / speed;
+  cutout.animate(kind === "pass" ? BUZZ : LIFT, ms);
+  return ms;
 }
 
 export class HudView {
@@ -191,8 +196,13 @@ export class HudView {
     });
   }
 
-  /** Draws the HUD, with the strips along the history's groups where the game has them. */
-  draw(hud: Hud, strips: readonly Strip[]): void {
+  /**
+   * Draws the HUD, with the strips along the history's groups where the game has them. Motion: the speed to move a bid
+   * that just landed, when the frame brings one, else null (a bid already on the table doesn't move again). Answers how
+   * long the bid moves, in milliseconds.
+   */
+  draw(hud: Hud, strips: readonly Strip[], motion: number | null = null): number {
+    let moving = 0;
     this.#makeBoxes(hud.scores);
     hud.scores.forEach((score, side) => this.#score(atPlace(this.#boxes, side), score));
     shown(this.#widow, hud.widow !== null);
@@ -207,12 +217,14 @@ export class HudView {
     hud.tags.forEach((tag, place) => drawTag(atPlace(this.#tags, place), tag));
     hud.labels.forEach((label, place) => {
       const cutout = atPlace(this.#cutouts, place);
-      if (drawLabel(atPlace(this.#labels, place), label, cutout) && label !== null) bump(cutout, label.kind);
+      const fresh = drawLabel(atPlace(this.#labels, place), label, cutout);
+      if (fresh && label !== null && motion !== null) moving = Math.max(moving, bump(cutout, label.kind, motion));
     });
     this.#marker("trump", this.#trump, this.#trumpMark, hud.trump);
     this.#marker("lead", this.#lead, this.#leadMark, hud.lead, true);
     shown(this.#note, hud.note !== null);
     if (hud.note !== null) this.#note.textContent = hud.note;
+    return moving;
   }
 
   /**
