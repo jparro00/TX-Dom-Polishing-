@@ -402,6 +402,10 @@ feedback:
 - id: F-100
   date: 2026-12-04 20:21
   said: change the name Nel-O (or nello if used) to Low throughout
+- id: F-101
+  date: 2026-12-04 20:30
+  said: on low, put Low in the trump.  where it says TRUMP under neath it, say regular or doubles catch
+    doubles (stacked and centered)
 requirements:
 - id: R-001
   status: active
@@ -1433,8 +1437,9 @@ requirements:
   status: active
   area: client
   text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
-    Low''), the bid card''s button, the doubles question, the rules settings and the trump marker''s letter.
-    Nel-O and Nello no longer appear.'
+    Low''), the bid card''s button, the doubles question and the rules settings. In a Low hand the trump
+    marker says ''Low'', and the caption under it says ''Regular'' or ''Doubles catch doubles'' instead
+    of TRUMP, stacked and centred. Nel-O and Nello no longer appear.'
   history:
   - date: 2026-12-04 20:21
     change: added
@@ -1442,3 +1447,10 @@ requirements:
     text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
       Low''), the bid card''s button, the doubles question, the rules settings and the trump marker''s
       letter. Nel-O and Nello no longer appear.'
+  - date: 2026-12-04 20:30
+    change: clarified
+    feedback: F-101
+    text: 'The game calls the Nello contract ''Low'' everywhere a player sees it: the bid (''Low'', ''2x
+      Low''), the bid card''s button, the doubles question and the rules settings. In a Low hand the trump
+      marker says ''Low'', and the caption under it says ''Regular'' or ''Doubles catch doubles'' instead
+      of TRUMP, stacked and centred. Nel-O and Nello no longer appear.'
