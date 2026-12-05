@@ -3,7 +3,7 @@
 What the user wants, built from their feedback. Rebuilt by `palladium req` from
 `.palladium/requirements.yaml`; don't edit it by hand. Full history: `palladium req show R-001`.
 
-## Active (65)
+## Active (66)
 
 ### Ai
 
@@ -120,6 +120,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
 
 - **R-056** When you drag one of your tiles along the hand and another tile slides out of its way, the shuffle sound plays.
   > "When moving a domino and a domino moves out of the way play the Shuffle."
+- **R-066** The win or lose music fades out when the player starts a new game or leaves to the menu
+  > "deploy these changes along with fading the win/lose music out on new game or leave to menu"
 
 ### Testing
 

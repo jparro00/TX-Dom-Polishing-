@@ -413,6 +413,9 @@ feedback:
 - id: F-103
   date: 2026-12-04 20:49
   said: hide the regular/dcd text until it falls in place, then fade it in
+- id: F-104
+  date: 2026-12-04 21:00
+  said: deploy these changes along with fading the win/lose music out on new game or leave to menu
 requirements:
 - id: R-001
   status: active
@@ -1488,3 +1491,12 @@ requirements:
       of TRUMP, stacked and centred, the lines set close together. When the Low marker is shown as trump
       is named, that caption is hidden until the marker has settled in its corner, then fades in. Nel-O
       and Nello no longer appear.'
+- id: R-066
+  status: active
+  area: sound
+  text: The win or lose music fades out when the player starts a new game or leaves to the menu
+  history:
+  - date: 2026-12-04 21:00
+    change: added
+    feedback: F-104
+    text: The win or lose music fades out when the player starts a new game or leaves to the menu
