@@ -182,6 +182,8 @@ const WIGGLE: Keyframe[] = [
   { rotate: "0deg", offset: 1 },
 ];
 const ANNOUNCE_MS = 2000;
+/** How long a Low hand's caption takes to fade in once the trump marker has settled (R-065). */
+const CAPTION_FADE_MS = 400;
 
 export class HudView {
   readonly #history = el("div", "history");
@@ -269,7 +271,8 @@ export class HudView {
     this.#marker("trump", this.#trump, this.#trumpMark, hud.trump);
     // Kept as it was while the marker fades out at the hand's end.
     if (hud.trump !== null) this.#trumpCaption.textContent = trumpCaption(hud.trump);
-    if (motion !== null && trumpWas === "" && hud.trump !== null) moving = Math.max(moving, this.#announce(motion));
+    if (motion !== null && trumpWas === "" && hud.trump !== null)
+      moving = Math.max(moving, this.#announce(hud.trump, motion));
     this.#marker("lead", this.#lead, this.#leadMark, hud.lead, true);
     shown(this.#note, hud.note !== null);
     if (hud.note !== null) this.#note.textContent = hud.note;
@@ -312,13 +315,21 @@ export class HudView {
     box.under.innerHTML = tally(score.marks);
   }
 
-  /** Shows the trump just named (R-064), at `speed` times the usual pace. Answers how long it moves, in milliseconds. */
-  #announce(speed: number): number {
+  /**
+   * Shows the trump just named (R-064), at `speed` times the usual pace. A Low hand's caption (Regular, Doubles catch
+   * doubles) is hidden until the marker has settled, then fades in (R-065). Answers how long it moves, in milliseconds.
+   */
+  #announce(mark: Mark, speed: number): number {
     if (reducedMotion()) return 0;
     for (const a of this.#trump.getAnimations({ subtree: true })) a.cancel();
     const ms = ANNOUNCE_MS / speed;
     this.#trump.animate(announce(this.#trumpFrom), ms);
     this.#trumpMark.animate(WIGGLE, ms);
+    if (mark.kind === "nello" || mark.kind === "nelloDoubles") {
+      const fade = CAPTION_FADE_MS / speed;
+      const settled = ms / (ms + fade);
+      this.#trumpCaption.animate([{ opacity: 0 }, { opacity: 0, offset: settled }, { opacity: 1 }], ms + fade);
+    }
     return ms;
   }
 
