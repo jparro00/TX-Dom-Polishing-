@@ -40,8 +40,8 @@ What the user wants, built from their feedback. Rebuilt by `palladium req` from
   > "Team colors need to be reusable (change it one place to change everywhere)"
 - **R-053** After R-051 and R-052, the remaining one-off UI pieces are made reusable: colours typed in by hand become shared colour definitions, and pieces built separately in each place (score boxes, seat tags, buttons' styles and the like) become shared components
   > "okay go ahead and note that we will need to handle the other one offs afterwards"
-- **R-063** When a seat bids or passes, its bid space, the white outline together with the bid in it, animates to catch the player's attention: a pass makes it vibrate; a bid lifts it off the table and wobbles it a little. The mock-up recreates the game's real table components. Mock-up first for Josh to see. _(clarified 2026-12-04)_
-  > "the white outline it is in should also move. look at how those ocmponents work in the actual game and recreate it for the mock"
+- **R-063** When a seat bids or passes, its bid space, the white outline together with the bid in it, animates to catch the player's attention: a pass makes it vibrate; a bid lifts it off the table and wobbles it a little, at an easy pace (not a fast shake), above everything near it (the LEAD box's outline never shows through it). The mock-up recreates the game's real table components. Mock-up first for Josh to see. _(clarified 2026-12-04)_
+  > "the bid shake is too fast. also the white boarder around lead bleeds through when it raises and shakes"
 
 ### Engine
 
