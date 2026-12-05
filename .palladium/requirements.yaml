@@ -374,6 +374,11 @@ feedback:
 - id: F-093
   date: 2026-12-03 23:16
   said: Do thorough exploration and testing to find a way to make the bots much better
+- id: F-094
+  date: 2026-12-04 19:39
+  said: I want some kind of animation when someone bids so it gets my attention.  I want their.  when
+    they pass, the little space with pass should vibrate.  when they bid, it should lift off the table
+    at wobble a little.  mock it up so I can see how it looks
 requirements:
 - id: R-001
   status: active
@@ -1336,3 +1341,16 @@ requirements:
     text: Find a way to make the bots much better through thorough exploration and testing (prompted by
       a Texas 42 hand where the bot partner led into a suit nobody had shown instead of toward the suit
       its partner had thrown count from); a change ships only if bot matches show it plays better
+- id: R-063
+  status: active
+  area: client
+  text: 'When a seat bids or passes, its bid space animates to catch the player''s attention: a pass makes
+    the little pass space vibrate; a bid lifts off the table and wobbles a little. Mock-up first for Josh
+    to see.'
+  history:
+  - date: 2026-12-04 19:39
+    change: added
+    feedback: F-094
+    text: 'When a seat bids or passes, its bid space animates to catch the player''s attention: a pass
+      makes the little pass space vibrate; a bid lifts off the table and wobbles a little. Mock-up first
+      for Josh to see.'
