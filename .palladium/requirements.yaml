@@ -391,6 +391,11 @@ feedback:
   date: 2026-12-04 19:58
   said: bid wobble is a little too slow now.  it needs to be doing that cute thing where it comese up
     and says "look at me" with the motion
+- id: F-098
+  date: 2026-12-04 20:05
+  said: 'it looks good.  now a few additional things: 1. the pass is now a little too fast compared to
+    the wobble (maybe it does one too many shakes 2. next bid should not start until the animation has
+    completed'
 requirements:
 - id: R-001
   status: active
@@ -1357,10 +1362,12 @@ requirements:
   status: active
   area: client
   text: 'When a seat bids or passes, its bid space, the white outline together with the bid in it, animates
-    to catch the player''s attention: a pass makes it vibrate; a bid pops up off the table and does a
-    cute ''look at me'' wiggle, lively but not frantic (between the first fast version and the slow second
-    one), above everything near it (the LEAD box''s outline never shows through it). The mock-up recreates
-    the game''s real table components. Mock-up first for Josh to see.'
+    to catch the player''s attention: a pass makes it vibrate, at a pace that matches the bid''s wiggle
+    (fewer, slower shakes than the first version); a bid pops up off the table and does a cute ''look
+    at me'' wiggle, lively but not frantic, above everything near it (the LEAD box''s outline never shows
+    through it). The next bid is not shown until the animation has finished. Josh approved the look of
+    the bid (2026-12-04). The mock-up recreates the game''s real table components. Mock-up first for Josh
+    to see.'
   history:
   - date: 2026-12-04 19:39
     change: added
@@ -1391,3 +1398,13 @@ requirements:
       a cute ''look at me'' wiggle, lively but not frantic (between the first fast version and the slow
       second one), above everything near it (the LEAD box''s outline never shows through it). The mock-up
       recreates the game''s real table components. Mock-up first for Josh to see.'
+  - date: 2026-12-04 20:05
+    change: clarified
+    feedback: F-098
+    text: 'When a seat bids or passes, its bid space, the white outline together with the bid in it, animates
+      to catch the player''s attention: a pass makes it vibrate, at a pace that matches the bid''s wiggle
+      (fewer, slower shakes than the first version); a bid pops up off the table and does a cute ''look
+      at me'' wiggle, lively but not frantic, above everything near it (the LEAD box''s outline never
+      shows through it). The next bid is not shown until the animation has finished. Josh approved the
+      look of the bid (2026-12-04). The mock-up recreates the game''s real table components. Mock-up first
+      for Josh to see.'
