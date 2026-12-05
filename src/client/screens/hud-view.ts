@@ -12,7 +12,7 @@ import type { Geometry, TagSpot } from "../ui/layout/frame.ts";
 import { atPlace, TAG_H } from "../ui/layout/frame.ts";
 import { noteBox } from "../ui/layout/note.ts";
 import { RADIUS, suitSquare } from "../ui/domino.ts";
-import { el, placeAt, shown } from "./dom.ts";
+import { el, placeAt, reducedMotion, shown } from "./dom.ts";
 
 /** How far a tag is moved back from its anchor, as a share of its own width, so the right part sits there. */
 const SHIFT: { readonly [A in TagSpot["align"]]: string } = { start: "0", middle: "-50%", end: "-100%" };
@@ -89,16 +89,48 @@ function drawTag(node: HTMLElement, tag: Tag): void {
   node.classList.toggle("away", tag.away);
 }
 
-/** A bid in its cutout. One going off keeps its writing and colour while it fades. */
-function drawLabel(node: HTMLElement, label: BidLabel | null, cutout: HTMLElement): void {
+/**
+ * A bid in its cutout. One going off keeps its writing and colour while it fades. Answers whether a bid has just been
+ * made there (it was off, or said something else), so its cutout can move.
+ */
+function drawLabel(node: HTMLElement, label: BidLabel | null, cutout: HTMLElement): boolean {
   if (label === null) {
     node.classList.add("off");
-    return;
+    return false;
   }
+  const fresh = node.classList.contains("off") || node.textContent !== label.text;
   node.className = `bidLabel ${label.kind}`;
-  if (node.textContent === label.text) return;
+  if (node.textContent === label.text) return fresh;
   node.textContent = label.text;
   fitText(node, cutout);
+  return fresh;
+}
+
+/** A pass buzzes side to side in place, dying out (R-063). */
+const BUZZ: Keyframe[] = [0, -4, 4, -4, 4, -3, 3, -2, 2, -1, 0].map((x) => ({ translate: `${x}px 0` }));
+const BUZZ_MS = 450;
+
+/** A bid lifts off the table, bigger with a shadow under it, wobbles a little while up, and settles back (R-063). */
+const UP = { scale: "1.22", translate: "0 -8px", boxShadow: "0 12px 16px rgba(0, 0, 0, 0.45)" };
+const DOWN = { scale: "1", translate: "0 0", rotate: "0deg", boxShadow: "0 0 0 rgba(0, 0, 0, 0)" };
+const LIFT: Keyframe[] = [
+  { ...DOWN, offset: 0 },
+  { ...UP, rotate: "0deg", offset: 0.18 },
+  { ...UP, rotate: "-7deg", offset: 0.3 },
+  { ...UP, rotate: "6deg", offset: 0.42 },
+  { ...UP, rotate: "-4deg", offset: 0.54 },
+  { ...UP, rotate: "2deg", offset: 0.66 },
+  { ...UP, rotate: "0deg", offset: 0.76 },
+  { ...DOWN, offset: 1 },
+];
+const LIFT_MS = 1100;
+
+/** Moves a cutout, the outline and the bid in it together, as a bid or a pass lands there. */
+function bump(cutout: HTMLElement, kind: BidLabel["kind"]): void {
+  if (reducedMotion()) return;
+  for (const a of cutout.getAnimations()) a.cancel();
+  if (kind === "pass") cutout.animate(BUZZ, { duration: BUZZ_MS, easing: "linear" });
+  else cutout.animate(LIFT, { duration: LIFT_MS, easing: "cubic-bezier(0.2, 0, 0, 1)" });
 }
 
 export class HudView {
@@ -166,7 +198,10 @@ export class HudView {
       }),
     );
     hud.tags.forEach((tag, place) => drawTag(atPlace(this.#tags, place), tag));
-    hud.labels.forEach((label, place) => drawLabel(atPlace(this.#labels, place), label, atPlace(this.#cutouts, place)));
+    hud.labels.forEach((label, place) => {
+      const cutout = atPlace(this.#cutouts, place);
+      if (drawLabel(atPlace(this.#labels, place), label, cutout) && label !== null) bump(cutout, label.kind);
+    });
     this.#marker("trump", this.#trump, this.#trumpMark, hud.trump);
     this.#marker("lead", this.#lead, this.#leadMark, hud.lead, true);
     shown(this.#note, hud.note !== null);
