@@ -119,8 +119,10 @@ const BUZZ_MS = 600;
 const UP = { scale: "1.22", translate: "0 -8px", boxShadow: "0 12px 16px rgba(0, 0, 0, 0.45)", zIndex: "1" };
 const DOWN = { scale: "1", translate: "0 0", rotate: "0deg", boxShadow: "0 0 0 rgba(0, 0, 0, 0)", zIndex: "1" };
 const SWING = "ease-in-out";
+/** A springy rise that overshoots a touch. */
+const POP = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 const LIFT: Keyframe[] = [
-  { ...DOWN, offset: 0, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+  { ...DOWN, offset: 0, easing: POP },
   { ...UP, rotate: "0deg", offset: 0.14, easing: SWING },
   { ...UP, rotate: "-6deg", offset: 0.23, easing: SWING },
   { ...UP, rotate: "6deg", offset: 0.32, easing: SWING },
@@ -145,6 +147,28 @@ function bump(cutout: HTMLElement, kind: BidLabel["kind"], speed: number): numbe
   return ms;
 }
 
+/**
+ * The trump just named pops up big in the middle of the table (from `from`, the move there from its corner), wiggles
+ * "look at me" as a bid does, holds a moment, then glides down to its corner (R-064). It sits above the HUD's other
+ * boxes while it moves.
+ */
+function announce(from: { x: number; y: number }): Keyframe[] {
+  const mid = `${from.x}px ${from.y}px`;
+  const big = { translate: mid, scale: "2.2", opacity: "1", zIndex: "2" };
+  return [
+    { translate: mid, scale: "0.4", rotate: "0deg", opacity: "0", zIndex: "2", offset: 0, easing: POP },
+    { ...big, rotate: "0deg", offset: 0.12, easing: SWING },
+    { ...big, rotate: "-6deg", offset: 0.19, easing: SWING },
+    { ...big, rotate: "6deg", offset: 0.26, easing: SWING },
+    { ...big, rotate: "-5deg", offset: 0.33, easing: SWING },
+    { ...big, rotate: "3deg", offset: 0.4, easing: SWING },
+    { ...big, rotate: "0deg", offset: 0.47 },
+    { ...big, rotate: "0deg", offset: 0.64, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+    { translate: "0 0", scale: "1", rotate: "0deg", opacity: "1", zIndex: "2", offset: 1 },
+  ];
+}
+const ANNOUNCE_MS = 2000;
+
 export class HudView {
   readonly #history = el("div", "history");
   readonly #scores = el("div", "scores");
@@ -167,6 +191,8 @@ export class HudView {
   readonly #note = el("div", "note off");
   /** What each marker shows now, so it is only redrawn when it changes. */
   #shown = { trump: "", lead: "" };
+  /** From the trump marker's corner to the middle of the table (the LEAD box's centre), where it first shows. */
+  #trumpFrom = { x: 0, y: 0 };
 
   constructor(root: HTMLElement) {
     this.#trump.append(this.#trumpMark, el("span", "caption", "TRUMP"));
@@ -182,6 +208,10 @@ export class HudView {
     if (geo.widow !== null) placeAt(this.#widow, geo.widow.caption);
     placeAt(this.#trump, geo.trump);
     this.#trump.style.setProperty("--k", String(geo.trumpScale));
+    this.#trumpFrom = {
+      x: geo.lead.x + geo.lead.w / 2 - (geo.trump.x + geo.trump.w / 2),
+      y: geo.lead.y + geo.lead.h / 2 - (geo.trump.y + geo.trump.h / 2),
+    };
     placeAt(this.#lead, geo.lead);
     placeAt(this.#note, noteBox(geo));
     this.#seat(geo.tags.length);
@@ -220,7 +250,9 @@ export class HudView {
       const fresh = drawLabel(atPlace(this.#labels, place), label, cutout);
       if (fresh && label !== null && motion !== null) moving = Math.max(moving, bump(cutout, label.kind, motion));
     });
+    const trumpWas = this.#shown.trump;
     this.#marker("trump", this.#trump, this.#trumpMark, hud.trump);
+    if (motion !== null && trumpWas === "" && hud.trump !== null) moving = Math.max(moving, this.#announce(motion));
     this.#marker("lead", this.#lead, this.#leadMark, hud.lead, true);
     shown(this.#note, hud.note !== null);
     if (hud.note !== null) this.#note.textContent = hud.note;
@@ -261,6 +293,15 @@ export class HudView {
     if (score.marks === null || box.count === score.marks) return;
     box.count = score.marks;
     box.under.innerHTML = tally(score.marks);
+  }
+
+  /** Shows the trump just named (R-064), at `speed` times the usual pace. Answers how long it moves, in milliseconds. */
+  #announce(speed: number): number {
+    if (reducedMotion()) return 0;
+    for (const a of this.#trump.getAnimations()) a.cancel();
+    const ms = ANNOUNCE_MS / speed;
+    this.#trump.animate(announce(this.#trumpFrom), ms);
+    return ms;
   }
 
   /** The LEAD box stays in view, empty, between tricks; the trump marker shows only once there is trump. */

@@ -191,7 +191,7 @@ export class GameScreen implements Screen {
     const pace = sorting ? speed * SORT_PACE : speed;
     const ms = this.#move(this.#shown(), frame.event, pace, quiet, sorting ? SORT_PAUSE_MS * pace : 0);
     this.#hand.holdAgain();
-    return Math.max(ms, this.#redraw(true, bidMotion(frame.event, speed, quiet)));
+    return Math.max(ms, this.#redraw(true, motionOf(frame.event, speed, quiet)));
   }
 
   outdated(): void {
@@ -426,11 +426,13 @@ function paused(steps: readonly Step[], pause: number): Step[] {
   return steps.map((step, i) => (i === 0 ? step.map((m) => ({ ...m, delay: m.delay + pause })) : step));
 }
 
+/** The events whose bid, pass or trump the HUD shows moving as it lands (R-063, R-064). */
+const LANDING: ReadonlySet<GameEvent["type"]> = new Set(["bid", "passed", "contractSet"]);
+
 /**
- * The speed a bid or pass that the frame brings moves its cutout at, and the next frame waits for it (R-063); null for
- * any other frame, and when catching up (quiet), so a bid already on the table never moves again.
+ * The speed the bid, pass or trump that the frame brings moves at, and the next frame waits for it; null for any other
+ * frame, and when catching up (quiet), so what is already on the table never moves again.
  */
-function bidMotion(event: GameEvent | null, speed: number, quiet: boolean): number | null {
-  const landed = event?.type === "bid" || event?.type === "passed";
-  return landed && !quiet ? speed : null;
+function motionOf(event: GameEvent | null, speed: number, quiet: boolean): number | null {
+  return event !== null && LANDING.has(event.type) && !quiet ? speed : null;
 }
