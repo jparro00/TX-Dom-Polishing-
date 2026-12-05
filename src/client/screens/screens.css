@@ -282,7 +282,7 @@
   width: min-content;
   text-align: center;
   font-size: calc(10px * var(--k, 1));
-  line-height: 1.2;
+  line-height: 0.9;
 }
 .trump .letter {
   font-size: calc(16px * var(--k, 1));

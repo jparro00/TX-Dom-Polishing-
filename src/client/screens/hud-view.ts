@@ -157,23 +157,30 @@ function bump(cutout: HTMLElement, kind: BidLabel["kind"], speed: number): numbe
 /**
  * The trump just named pops up big in the middle of the table (from `from`, the move there from its corner), wiggles
  * "look at me" as a bid does, holds a moment, then glides down to its corner (R-064). It sits above the HUD's other
- * boxes while it moves.
+ * boxes while it moves. This is the whole marker's rise and glide, caption and all; WIGGLE turns its square alone, so
+ * the caption stays level.
  */
 function announce(from: { x: number; y: number }): Keyframe[] {
   const mid = `${from.x}px ${from.y}px`;
   const big = { translate: mid, scale: "2.2", opacity: "1", zIndex: "2" };
   return [
-    { translate: mid, scale: "0.4", rotate: "0deg", opacity: "0", zIndex: "2", offset: 0, easing: POP },
-    { ...big, rotate: "0deg", offset: 0.12, easing: SWING },
-    { ...big, rotate: "-6deg", offset: 0.19, easing: SWING },
-    { ...big, rotate: "6deg", offset: 0.26, easing: SWING },
-    { ...big, rotate: "-5deg", offset: 0.33, easing: SWING },
-    { ...big, rotate: "3deg", offset: 0.4, easing: SWING },
-    { ...big, rotate: "0deg", offset: 0.47 },
-    { ...big, rotate: "0deg", offset: 0.64, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
-    { translate: "0 0", scale: "1", rotate: "0deg", opacity: "1", zIndex: "2", offset: 1 },
+    { translate: mid, scale: "0.4", opacity: "0", zIndex: "2", offset: 0, easing: POP },
+    { ...big, offset: 0.12 },
+    { ...big, offset: 0.64, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+    { translate: "0 0", scale: "1", opacity: "1", zIndex: "2", offset: 1 },
   ];
 }
+/** The trump marker's square wiggling while the marker is up, in step with `announce`. */
+const WIGGLE: Keyframe[] = [
+  { rotate: "0deg", offset: 0 },
+  { rotate: "0deg", offset: 0.12, easing: SWING },
+  { rotate: "-6deg", offset: 0.19, easing: SWING },
+  { rotate: "6deg", offset: 0.26, easing: SWING },
+  { rotate: "-5deg", offset: 0.33, easing: SWING },
+  { rotate: "3deg", offset: 0.4, easing: SWING },
+  { rotate: "0deg", offset: 0.47 },
+  { rotate: "0deg", offset: 1 },
+];
 const ANNOUNCE_MS = 2000;
 
 export class HudView {
@@ -308,9 +315,10 @@ export class HudView {
   /** Shows the trump just named (R-064), at `speed` times the usual pace. Answers how long it moves, in milliseconds. */
   #announce(speed: number): number {
     if (reducedMotion()) return 0;
-    for (const a of this.#trump.getAnimations()) a.cancel();
+    for (const a of this.#trump.getAnimations({ subtree: true })) a.cancel();
     const ms = ANNOUNCE_MS / speed;
     this.#trump.animate(announce(this.#trumpFrom), ms);
+    this.#trumpMark.animate(WIGGLE, ms);
     return ms;
   }
 
