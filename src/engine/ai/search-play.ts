@@ -23,7 +23,6 @@ import type { Action } from "../t42/state.ts";
 import { rulesetOf } from "../t42/rulesets.ts";
 import type { SeatView } from "../t42/view.ts";
 import { auctionFitOf } from "./auction.ts";
-import type { ChanceModel } from "./chances.ts";
 import type { Deal } from "./deals.ts";
 import { consistentDeals } from "./deals.ts";
 import type { Knowledge } from "./knowledge.ts";
@@ -35,8 +34,7 @@ import type { Position } from "./search/position.ts";
 import { CompiledRules } from "./search/rules.ts";
 import type { MoveAnswer, Solved } from "./search/solver.ts";
 import { solveMoves } from "./search/solver.ts";
-import { T42_CHANCE_CALIBRATION } from "./t42/chance-calibration.ts";
-import { T42_CHANCE_CURVES } from "./t42/chance-curves.ts";
+import { T42_CHANCES } from "./t42/chance-model.ts";
 import { seedOf } from "./view-seed.ts";
 
 /** Search nodes one decision may use, over all its deals: about 25 ms in Node on the reference machine. */
@@ -101,7 +99,6 @@ function solveDeal(solving: Solving, deal: Deal, doubleCalled: boolean, budget: 
 
 /** The deals drawn for one decision (consistent with what the seat knows) before their fit picks the ones solved. */
 export const DEAL_POOL = 256;
-const T42_CHANCES: ChanceModel = { curves: T42_CHANCE_CURVES, calibration: T42_CHANCE_CALIBRATION };
 
 /** Each seat's tiles as dealt: its tiles in `deal` and the tiles it has played. */
 function dealtHands(view: SeatView, deal: Deal): Tile[][] {

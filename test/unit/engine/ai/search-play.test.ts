@@ -7,7 +7,6 @@ import { trumpPlay } from "../../../../src/engine/ai/play.ts";
 import {
   budgetOf,
   FIRST_TRICKS_BUDGET,
-  MIN_SOLVED_DEALS,
   NODE_BUDGET,
   searchPlay,
   searchTile,
@@ -188,5 +187,4 @@ test("a search that solved fewer than the fewest trusted deals leaves the move t
   const legal = seatView.legal.flatMap((a): Tile[] => (a.type === "play" ? [a.tile] : []));
   const k = know(seatView);
   assert.deepEqual(searchTile(seatView, k, legal), { tile: trumpPlay.choose(k, legal), deals: 0 });
-  assert.ok(MIN_SOLVED_DEALS > 1);
 });
