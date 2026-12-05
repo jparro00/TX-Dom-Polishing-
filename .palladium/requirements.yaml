@@ -396,6 +396,9 @@ feedback:
   said: 'it looks good.  now a few additional things: 1. the pass is now a little too fast compared to
     the wobble (maybe it does one too many shakes 2. next bid should not start until the animation has
     completed'
+- id: F-099
+  date: 2026-12-04 20:10
+  said: now I need some kind of animation to show the trump that was selected
 requirements:
 - id: R-001
   status: active
@@ -1408,3 +1411,18 @@ requirements:
       shows through it). The next bid is not shown until the animation has finished. Josh approved the
       look of the bid (2026-12-04). The mock-up recreates the game''s real table components. Mock-up first
       for Josh to see.'
+- id: R-064
+  status: active
+  area: client
+  text: 'When trump is named, the trump marker animates to show the trump that was selected: it pops up
+    big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its usual
+    corner. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for Josh to
+    see.'
+  history:
+  - date: 2026-12-04 20:10
+    change: added
+    feedback: F-099
+    text: 'When trump is named, the trump marker animates to show the trump that was selected: it pops
+      up big in the middle of the table, wiggles to catch the eye like a bid, then glides down to its
+      usual corner. Not on a game reopened or caught up; the first lead waits for it. Mock-up first for
+      Josh to see.'
