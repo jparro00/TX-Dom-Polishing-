@@ -258,8 +258,9 @@ export class App {
     online.playback.clear();
   }
 
-  /** Brings a mode to the front, drawing its client's current view fresh. */
+  /** Brings a mode to the front, drawing its client's current view fresh; the last game's song fades out (R-066). */
   #show(mode: Mode): void {
+    this.#sounds.fadeSongs();
     const left = this.#front();
     this.#mode = mode;
     if (mode !== "online") this.#dropOnline();
